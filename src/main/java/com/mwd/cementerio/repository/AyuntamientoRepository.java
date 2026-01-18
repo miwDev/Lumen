@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AyuntamientoRepository extends JpaRepository<Ayuntamiento, Long> {
-    Optional<Ayuntamiento> findByNombre(String nombre);
-    List<Ayuntamiento> findByLocalidad(String localidad);
-    List<Ayuntamiento> findByProvincia(String provincia);
+    //Optional<Ayuntamiento> findByNombre(String nombre);
+    //List<Ayuntamiento> findByLocalidad(String localidad);
+    //List<Ayuntamiento> findByProvincia(String provincia);
 }

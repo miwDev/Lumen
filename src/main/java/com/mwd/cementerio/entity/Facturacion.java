@@ -19,6 +19,8 @@ import java.util.List;
 @NoArgsConstructor
 public class Facturacion {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
@@ -41,7 +43,7 @@ public class Facturacion {
     @NotBlank
     private String direccion;
 
-    @OneToOne(mappedBy = "pago")
+    @OneToOne(mappedBy = "factura")
     private Pago pago;
 
     @OneToMany(mappedBy = "factura", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
