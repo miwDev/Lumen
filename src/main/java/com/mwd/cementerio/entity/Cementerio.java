@@ -1,0 +1,57 @@
+package com.mwd.cementerio.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "cementerio")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class Cementerio {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    @NotBlank
+    private String nombre;
+
+    @Column(nullable = false)
+    @NotBlank
+    @Pattern(
+            regexp = "^(\\+34|0034|34)?[67]\\d{8}$",
+            message = "Número de teléfono inválido"
+    )
+    private String telefono;
+
+    @Column(nullable = false, unique = true)
+    @NotBlank
+    private String direccion;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ayuntamiento_id")
+    private Ayuntamiento ayuntamiento;
+
+    @OneToMany(mappedBy = "cementerio", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Zona> zonas = new ArrayList<>();
+
+    @OneToMany(mappedBy = "cementerio", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Tarifa> tarifas = new ArrayList<>();
+
+    public String getNombreLocalidad() {
+        return this.ayuntamiento != null &&
+                this.ayuntamiento.getLocalidad() != null ?
+                this.ayuntamiento.getLocalidad().getNombre() : null;
+    }
+}

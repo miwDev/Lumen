@@ -1,0 +1,45 @@
+package com.mwd.cementerio.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "ayuntamiento")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class Ayuntamiento extends User{
+
+    @Column(nullable = false)
+    @NotBlank
+    private String nombre;
+
+    @Column(nullable = false)
+    @NotBlank
+    @Pattern(
+            regexp = "^(\\+34|0034|34)?[67]\\d{8}$",
+            message = "Número de teléfono inválido"
+    )
+    private String telefono;
+
+    @Column(nullable = false, unique = true)
+    @NotBlank
+    private String direccion;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "localidad_id")
+    private Localidad localidad;
+
+    @OneToMany(mappedBy = "ayuntamiento", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Cementerio> cementerios = new ArrayList<>();
+}
