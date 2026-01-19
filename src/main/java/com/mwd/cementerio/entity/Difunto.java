@@ -2,10 +2,7 @@ package com.mwd.cementerio.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 
@@ -13,6 +10,7 @@ import java.time.LocalDate;
 @Table(name = "difunto")
 @Getter
 @Setter
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class Difunto {
@@ -35,12 +33,6 @@ public class Difunto {
             message = "El nombre debe empezar con mayúscula y contener solo letras y espacios"
     )
     private String apellidos;
-
-    @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*)*$",
-            message = "El nombre debe empezar con mayúscula y contener solo letras y espacios"
-    )
-    private String titulo;
 
     @Pattern(
             regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-Z0-9áéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-zA-Z0-9áéíóúñ]*)*$",

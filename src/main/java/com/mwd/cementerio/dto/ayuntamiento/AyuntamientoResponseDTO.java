@@ -1,18 +1,17 @@
 package com.mwd.cementerio.dto.ayuntamiento;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.mwd.cementerio.dto.user.UserResponseDTO;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
-// en los DTO de respuesta no validamos porque esta informacion se gesta en el servidor
 @Data
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class AyuntamientoResponseDTO {
-    private Long id;
+@EqualsAndHashCode(callSuper = true)
+public class AyuntamientoResponseDTO extends UserResponseDTO {
     private String nombre;
     private String telefono;
     private String direccion;
     private String localidadNombre;
-    private int numeroCementerios;
 }

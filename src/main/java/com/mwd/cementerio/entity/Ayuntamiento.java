@@ -4,10 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +14,7 @@ import java.util.List;
 @Table(name = "ayuntamiento")
 @Getter
 @Setter
+@SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
 public class Ayuntamiento extends User{
@@ -40,6 +39,7 @@ public class Ayuntamiento extends User{
     @JoinColumn(name = "localidad_id")
     private Localidad localidad;
 
+    @Builder.Default
     @OneToMany(mappedBy = "ayuntamiento", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Cementerio> cementerios = new ArrayList<>();
 }
