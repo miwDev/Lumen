@@ -35,6 +35,7 @@ public class Zona {
     @JoinColumn(name = "cementerio_id")
     private Cementerio cementerio;
 
+    @Builder.Default
     @OneToMany(mappedBy = "zona", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Parcela> parcelas = new ArrayList<>();
 

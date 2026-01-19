@@ -1,6 +1,7 @@
 package com.mwd.cementerio.dto.cementerio;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +23,9 @@ public class CementerioRequestDTO {
 
     @NotBlank
     private String direccion;
+
+    @NotNull(message = "El cementerio debe pertenecer a un ayuntamiento")
+    private Long ayuntamientoId;
 
 
 }

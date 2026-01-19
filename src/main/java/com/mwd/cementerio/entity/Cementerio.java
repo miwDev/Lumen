@@ -41,9 +41,11 @@ public class Cementerio {
     @JoinColumn(name = "ayuntamiento_id")
     private Ayuntamiento ayuntamiento;
 
+    @Builder.Default
     @OneToMany(mappedBy = "cementerio", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Zona> zonas = new ArrayList<>();
 
+    @Builder.Default
     @OneToMany(mappedBy = "cementerio", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Tarifa> tarifas = new ArrayList<>();
 
