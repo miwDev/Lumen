@@ -17,7 +17,7 @@ import java.util.List;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Cliente extends User{
+public class Cliente extends User {
     @Column(nullable = false)
     @NotBlank
     @Pattern(
@@ -45,10 +45,11 @@ public class Cliente extends User{
     )
     private String telefono;
 
-    @OneToMany(mappedBy = "cliente", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Concesion> concesiones = new ArrayList<>();
 
-    public void addConcesion(Concesion concesion){
+    public void addConcesion(Concesion concesion) {
         this.concesiones.add(concesion);
         concesion.setCliente(this);
     }

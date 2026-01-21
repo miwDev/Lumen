@@ -35,13 +35,13 @@ public class User implements UserDetails {
 
     @Column(nullable = false)
     //@Pattern(
-            //regexp = "^(?=.*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?]).{8,}$",
-            //message = "La contraseña debe tener al menos 8 caracteres y contener al menos un símbolo"
+    //regexp = "^(?=.*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?]).{8,}$",
+    //message = "La contraseña debe tener al menos 8 caracteres y contener al menos un símbolo"
     //) desactivada para testing as well
     @NotBlank
     private String password;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
 

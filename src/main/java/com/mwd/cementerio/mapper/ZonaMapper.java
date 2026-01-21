@@ -12,15 +12,22 @@ public interface ZonaMapper {
 
     /**
      * De Entidad a ResponseDTO
+     *
+     * @param zona the zona
+     * @return the zona response dto
      */
     @Mapping(source = "cementerio.id", target = "cementerioId")
     ZonaResponseDTO toResponseDTO(Zona zona);
 
     /**
      * De RequestDTO a Entidad
+     *
+     * @param requestDTO the request dto
+     * @return the zona
      */
     @Mapping(target = "id", ignore = true) // El ID lo genera la DB
     @Mapping(target = "parcelas", ignore = true) // La lista empieza vacía y se hace el set en el servicio
-    @Mapping(source = "cementerioId", target = "cementerio.id") // convierte el id en un objeto vacio cementerio con esa id
+    @Mapping(source = "cementerioId", target = "cementerio.id")
+// convierte el id en un objeto vacio cementerio con esa id
     Zona toEntity(ZonaRequestDTO requestDTO);
 }
