@@ -3,10 +3,7 @@ package com.mwd.cementerio.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +12,7 @@ import java.util.List;
 @Table(name = "cementerio")
 @Getter
 @Setter
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class Cementerio {
@@ -43,9 +41,11 @@ public class Cementerio {
     @JoinColumn(name = "ayuntamiento_id")
     private Ayuntamiento ayuntamiento;
 
+    @Builder.Default
     @OneToMany(mappedBy = "cementerio", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Zona> zonas = new ArrayList<>();
 
+    @Builder.Default
     @OneToMany(mappedBy = "cementerio", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Tarifa> tarifas = new ArrayList<>();
 

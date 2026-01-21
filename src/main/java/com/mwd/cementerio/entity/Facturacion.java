@@ -3,10 +3,7 @@ package com.mwd.cementerio.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,10 +12,13 @@ import java.util.List;
 @Table(name = "facturacion")
 @Getter
 @Setter
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class Facturacion {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
@@ -41,7 +41,7 @@ public class Facturacion {
     @NotBlank
     private String direccion;
 
-    @OneToOne(mappedBy = "pago")
+    @OneToOne(mappedBy = "factura")
     private Pago pago;
 
     @OneToMany(mappedBy = "factura", cascade= CascadeType.ALL, fetch = FetchType.LAZY)

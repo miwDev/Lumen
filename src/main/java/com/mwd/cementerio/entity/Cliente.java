@@ -4,10 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,9 +14,10 @@ import java.util.List;
 @Table(name = "cliente")
 @Getter
 @Setter
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Cliente extends User{
+public class Cliente extends User {
     @Column(nullable = false)
     @NotBlank
     @Pattern(
@@ -46,10 +45,11 @@ public class Cliente extends User{
     )
     private String telefono;
 
-    @OneToMany(mappedBy = "cliente", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Concesion> concesiones = new ArrayList<>();
 
-    public void addConcesion(Concesion concesion){
+    public void addConcesion(Concesion concesion) {
         this.concesiones.add(concesion);
         concesion.setCliente(this);
     }

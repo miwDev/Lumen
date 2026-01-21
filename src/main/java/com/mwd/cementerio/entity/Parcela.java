@@ -4,10 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +13,7 @@ import java.util.List;
 @Table(name = "parcela")
 @Getter
 @Setter
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class Parcela {
@@ -45,16 +43,16 @@ public class Parcela {
     private int capacidad;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "concesion_id")
+    @JoinColumn(name = "concesion_id", nullable = true)
     private Concesion concesion;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "zona_id")
+    @JoinColumn(name = "zona_id", nullable = false)
     private Zona zona;
 
-    @OneToMany(mappedBy = "parcela", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "parcela", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Difunto> difuntos = new ArrayList<>();
 
-    @OneToMany(mappedBy = "parcela", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "parcela", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ServicioRealizado> serviciosRealizados = new ArrayList<>();
 }

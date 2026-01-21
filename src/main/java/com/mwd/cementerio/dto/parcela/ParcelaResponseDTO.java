@@ -1,0 +1,18 @@
+package com.mwd.cementerio.dto.parcela;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ParcelaResponseDTO {
+    private Double coordenadaX;
+    private Double coordenadaY;
+    private int capacidad;
+    private Long concesionId;
+    private Long zonaId;
+}

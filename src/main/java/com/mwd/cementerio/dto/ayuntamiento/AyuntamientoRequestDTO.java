@@ -1,16 +1,18 @@
 package com.mwd.cementerio.dto.ayuntamiento;
 
+import com.mwd.cementerio.dto.user.UserRequestDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Data
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class AyuntamientoRequestDTO {
+@EqualsAndHashCode(callSuper = true)
+public class AyuntamientoRequestDTO extends UserRequestDTO {
     @NotBlank
     private String nombre;
 
