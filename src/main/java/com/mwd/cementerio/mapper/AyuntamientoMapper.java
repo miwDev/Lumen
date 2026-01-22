@@ -3,11 +3,13 @@ package com.mwd.cementerio.mapper;
 import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoRequestDTO;
 import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoResponseDTO;
 import com.mwd.cementerio.entity.Ayuntamiento;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingConstants;
+import com.mwd.cementerio.service.AyuntamientoService;
+import org.mapstruct.*;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(
+        componentModel = "spring",
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+)
 public interface AyuntamientoMapper {
 
     @Mapping(source = "localidad.nombre", target = "localidadNombre")
@@ -19,4 +21,8 @@ public interface AyuntamientoMapper {
     @Mapping(target = "cementerios", ignore = true)
     @Mapping(source = "localidadId", target = "localidad.id")
     Ayuntamiento toEntity(AyuntamientoRequestDTO requestDTO);
+
+    @Mapping(source = "localidadId", target = "localidad.id")
+    void updateAyuntamientoFromDTO(AyuntamientoRequestDTO aytoDTO, @MappingTarget Ayuntamiento ayto);
+
 }

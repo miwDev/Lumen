@@ -7,9 +7,48 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * The interface Ayuntamiento repository.
+ */
 @Repository
 public interface AyuntamientoRepository extends JpaRepository<Ayuntamiento, Long> {
+    /**
+     * Find by nombre optional.
+     *
+     * @param nombre the nombre
+     * @return the optional
+     */
     Optional<Ayuntamiento> findByNombre(String nombre);
-    //List<Ayuntamiento> findByLocalidad(String localidad);
-    //List<Ayuntamiento> findByProvincia(String provincia);
+
+    /**
+     * Find by localidad nombre list.
+     *
+     * @param nombreLoc the nombre loc
+     * @return the list
+     */
+    List<Ayuntamiento> findByLocalidad_Nombre(String nombreLoc);
+
+    /**
+     * Find by provincia nombre list.
+     *
+     * @param nombreProv the nombre prov
+     * @return the list
+     */
+    List<Ayuntamiento> findByLocalidad_Provincia_NombreContainingIgnoreCase(String nombreProv);
+
+    /**
+     * Find by cementerios id optional.
+     *
+     * @param id the id
+     * @return the optional
+     */
+    Optional<Ayuntamiento> findByCementerios_Id(Long id);
+
+    /**
+     * Find by cementerios nombre optional.
+     *
+     * @param nombreCementerio the nombre cementerio
+     * @return the optional
+     */
+    Optional<Ayuntamiento> findByCementerios_Nombre(String nombreCementerio);
 }

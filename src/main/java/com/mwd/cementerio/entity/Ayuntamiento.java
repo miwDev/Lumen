@@ -17,7 +17,7 @@ import java.util.List;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Ayuntamiento extends User{
+public class Ayuntamiento extends User {
 
     @Column(nullable = false)
     @NotBlank
@@ -31,7 +31,7 @@ public class Ayuntamiento extends User{
     )
     private String telefono;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     @NotBlank
     private String direccion;
 
@@ -40,6 +40,6 @@ public class Ayuntamiento extends User{
     private Localidad localidad;
 
     @Builder.Default
-    @OneToMany(mappedBy = "ayuntamiento", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "ayuntamiento", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Cementerio> cementerios = new ArrayList<>();
 }
