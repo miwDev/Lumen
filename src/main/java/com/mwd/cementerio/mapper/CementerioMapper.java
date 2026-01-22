@@ -6,6 +6,7 @@ import com.mwd.cementerio.entity.Cementerio;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface CementerioMapper {
@@ -20,4 +21,10 @@ public interface CementerioMapper {
     @Mapping(target = "tarifas", ignore = true)
     @Mapping(source = "ayuntamientoId", target = "ayuntamiento.id")
     Cementerio toEntity(CementerioRequestDTO requestDTO);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "zonas", ignore = true)
+    @Mapping(target = "tarifas", ignore = true)
+    @Mapping(source = "ayuntamientoId", target = "ayuntamiento.id")
+    void updateCementerioFromDTO(CementerioRequestDTO cementerioRequestDTO, @MappingTarget Cementerio cementerio);
 }

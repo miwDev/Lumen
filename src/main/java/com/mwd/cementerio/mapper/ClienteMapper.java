@@ -18,4 +18,6 @@ public interface ClienteMapper {
     @Mapping(target = "role", ignore = true)
     @Mapping(target = "concesiones", ignore = true)
     Cliente toEntity(ClienteRequestDTO clienteRequestDTO);
+
+
 }
