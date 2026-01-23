@@ -57,7 +57,7 @@ public class cementerios {
 
     @PostMapping
     public ResponseEntity<CementerioResponseDTO> create(@Valid @RequestBody CementerioRequestDTO cementerioRequestDTO) {
-        CementerioResponseDTO cementerioCreated = cementerioService.save(cementerioRequestDTO);
+        CementerioResponseDTO cementerioCreated = cementerioService.create(cementerioRequestDTO);
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()

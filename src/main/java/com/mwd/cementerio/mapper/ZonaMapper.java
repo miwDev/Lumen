@@ -6,6 +6,7 @@ import com.mwd.cementerio.entity.Zona;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ZonaMapper {
@@ -30,4 +31,9 @@ public interface ZonaMapper {
     @Mapping(source = "cementerioId", target = "cementerio.id")
 // convierte el id en un objeto vacio cementerio con esa id
     Zona toEntity(ZonaRequestDTO requestDTO);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "parcelas", ignore = true)
+    @Mapping(source = "cementerioId", target = "cementerio.id")
+    void updateZonaFromDTO(ZonaRequestDTO zonaRequestDTO, @MappingTarget Zona zona);
 }

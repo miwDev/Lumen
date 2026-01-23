@@ -36,7 +36,7 @@ public class CementerioServiceImpl implements CementerioService {
     }
 
     @Override
-    public boolean existsByNombreAndAytoId(String nombre, Long id) {
+    public boolean existsInAyuntamiento(String nombre, Long id) {
         return cementerioRepository.existsByNombreAndAyuntamiento_Id(nombre, id);
     }
 
@@ -84,9 +84,8 @@ public class CementerioServiceImpl implements CementerioService {
 
     // @POST
     @Transactional
-    @Override
-    public CementerioResponseDTO save(CementerioRequestDTO cementerioRequestDTO) {
-        if (this.existsByNombreAndAytoId(cementerioRequestDTO.getNombre(), cementerioRequestDTO.getAyuntamientoId())) {
+    public CementerioResponseDTO create(CementerioRequestDTO cementerioRequestDTO) {
+        if (this.existsInAyuntamiento(cementerioRequestDTO.getNombre(), cementerioRequestDTO.getAyuntamientoId())) {
             throw new IllegalArgumentException("Cementerio ya existente para este Ayuntamiento");
         } else {
             Cementerio cementerioEnt = cementerioMapper.toEntity(cementerioRequestDTO);

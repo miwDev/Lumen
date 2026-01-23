@@ -13,6 +13,6 @@ import lombok.NoArgsConstructor;
 public class ZonaResponseDTO {
     private Long id;
     private String nombre;
-    private String nombreZona;
+    private TipoZona tipo;
     private Long cementerioId;
 }
