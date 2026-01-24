@@ -37,12 +37,15 @@ public class Cementerio {
     @NotBlank
     private String direccion;
 
+    @Column(name = "mapa_url")
+    private String mapaUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ayuntamiento_id")
     private Ayuntamiento ayuntamiento;
 
     @Builder.Default
-    @OneToMany(mappedBy = "cementerio", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "cementerio", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Zona> zonas = new ArrayList<>();
 
     @Builder.Default

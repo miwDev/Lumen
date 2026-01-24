@@ -86,12 +86,14 @@ public class zonas {
      * @param zonaRequestDTO the zona request dto
      * @return the response entity
      */
+
+    @PostMapping
     public ResponseEntity<ZonaResponseDTO> create(@Valid @RequestBody ZonaRequestDTO zonaRequestDTO) {
         ZonaResponseDTO zonaCreated = zonaService.create(zonaRequestDTO);
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
-                .path("/{id")
+                .path("/{id}")
                 .buildAndExpand(zonaCreated.getId())
                 .toUri();
 
@@ -109,6 +111,7 @@ public class zonas {
      * @param zonaRequestDTO the zona request dto
      * @return the response entity
      */
+    @PutMapping("/{id}")
     public ResponseEntity<ZonaResponseDTO> update(@PathVariable Long id, @Valid @RequestBody ZonaRequestDTO zonaRequestDTO) {
         ZonaResponseDTO updatedZona = zonaService.update(id, zonaRequestDTO);
         return ResponseEntity.ok(updatedZona);
@@ -122,6 +125,8 @@ public class zonas {
      * @param id the id
      * @return the response entity
      */
+
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         zonaService.delete(id);
         return ResponseEntity.noContent().build();

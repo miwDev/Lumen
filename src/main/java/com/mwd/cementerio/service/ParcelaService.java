@@ -1,5 +1,7 @@
 package com.mwd.cementerio.service;
 
+import com.mwd.cementerio.dto.parcela.ParcelaRequestDTO;
+import com.mwd.cementerio.dto.parcela.ParcelaResponseDTO;
 import com.mwd.cementerio.entity.Parcela;
 
 import java.util.List;
@@ -7,9 +9,23 @@ import java.util.Optional;
 
 public interface ParcelaService {
 
-    Optional<Parcela> findByDifuntoId(Long id);
+    boolean existsInConcesion(Long parcelaId, Long concesionId);
 
-    List<Parcela> findByDifuntoNombre(String nombre); // Contains nombre
+    ParcelaResponseDTO getById(Long id);
 
-    List<Parcela> findByDifuntoApellidos(String apellidos); // Contains Apellido
+    List<ParcelaResponseDTO> findByCoordenadas(Double x, Double y);
+
+    ParcelaResponseDTO getByDifuntoId(Long id);
+
+    List<ParcelaResponseDTO> getByZonaId(Long id);
+
+    List<ParcelaResponseDTO> getByConcesionId(Long id);
+
+    List<ParcelaResponseDTO> getByClienteId(Long id);
+
+    ParcelaResponseDTO create(ParcelaRequestDTO parcelaRequestDTO);
+
+    ParcelaResponseDTO update(Long id, ParcelaRequestDTO parcelaRequestDTO);
+
+    void delete(Long id);
 }

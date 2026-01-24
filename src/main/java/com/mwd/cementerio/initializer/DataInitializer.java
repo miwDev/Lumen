@@ -8,6 +8,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -23,17 +26,21 @@ public class DataInitializer implements CommandLineRunner {
     private final CementerioRepository cementerioRepository;
     private final ZonaRepository zonaRepository;
     private final ParcelaRepository parcelaRepository;
+    private final ConcesionRepository concesionRepository;
+    private final DifuntoRepository difuntoRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
     public void run(String... args) {
-        // 1. ROLES (Fundamentales para la seguridad)
+        System.out.println("--- INICIANDO CARGA DE DATOS MAESTRA ---");
+
+        // 1. ROLES
         createRoleIfNotFound("ADMIN");
         Role roleAyto = createRoleIfNotFound("AYUNTAMIENTO");
         Role roleCliente = createRoleIfNotFound("CLIENTE");
 
-        // 2. GEOGRAFÍA (Jaén, Úbeda y Baeza)
+        // 2. GEOGRAFÍA
         if (provinciaRepository.count() == 0) {
             Provincia jaen = Provincia.builder().id(23L).nombre("Jaén").build();
             provinciaRepository.save(jaen);
@@ -41,81 +48,89 @@ public class DataInitializer implements CommandLineRunner {
             Localidad ubeda = Localidad.builder().id(23092L).nombre("Úbeda").provincia(jaen).build();
             Localidad baeza = Localidad.builder().id(23009L).nombre("Baeza").provincia(jaen).build();
             localidadRepository.saveAll(List.of(ubeda, baeza));
-            System.out.println("--> Geografía creada");
         }
 
-        // 3. AYUNTAMIENTO 1 - ÚBEDA
+        // 3. AYUNTAMIENTO DE ÚBEDA
         if (!userRepository.existsByEmail("admin@ubeda.com")) {
             Localidad ubeda = localidadRepository.findByNombre("Úbeda").orElseThrow();
 
-            Ayuntamiento aytoUbeda = new Ayuntamiento();
-            aytoUbeda.setEmail("admin@ubeda.com");
-            aytoUbeda.setPassword(passwordEncoder.encode("1234"));
-            aytoUbeda.setRole(roleAyto);
-            aytoUbeda.setNombre("Ayuntamiento de Úbeda");
-            aytoUbeda.setTelefono("600111222"); // Empieza por 6 para validar @Pattern
-            aytoUbeda.setDireccion("Plaza Vázquez de Molina, 1"); // Única
-            aytoUbeda.setLocalidad(ubeda);
+            Ayuntamiento aytoUbeda = Ayuntamiento.builder()
+                    .email("admin@ubeda.com")
+                    .password(passwordEncoder.encode("1234"))
+                    .role(roleAyto)
+                    .nombre("Ayuntamiento de Úbeda")
+                    .telefono("600111222")
+                    .direccion("Plaza Vázquez de Molina, 1")
+                    .localidad(ubeda)
+                    .build();
             ayuntamientoRepository.save(aytoUbeda);
 
-            // CEMENTERIO ÚBEDA
+            // 4. CEMENTERIO SAN NICASIO (Ahora con mapa!)
             Cementerio cemUbeda = Cementerio.builder()
                     .nombre("Cementerio San Nicasio")
-                    .telefono("653750001") // Empieza por 6 para validar @Pattern
+                    .telefono("653750001")
                     .direccion("Carretera de Vilches, S/N")
                     .ayuntamiento(aytoUbeda)
+                    .mapaUrl("assets/maps/san_nicasio_map.jpg") // Nueva propiedad
                     .build();
             cementerioRepository.save(cemUbeda);
 
-            // ZONAS Y PARCELAS (Úbeda)
-            Zona zonaNichos = createZona("Patio Cuarto", TipoZona.NICHOS, cemUbeda);
-            createParcelasLibres(zonaNichos, 3); // 3 Parcelas con concesion = null
+            // 5. ZONAS
+            Zona zonaPatio4 = createZona("Patio Cuarto (Nichos)", TipoZona.NICHOS, cemUbeda);
+            Zona zonaSanMiguel = createZona("Patio San Miguel (Tumbas)", TipoZona.TUMBAS, cemUbeda);
 
-            System.out.println("--> Ecosistema Úbeda creado");
-        }
-
-        // 4. AYUNTAMIENTO 2 - BAEZA
-        if (!userRepository.existsByEmail("admin@baeza.com")) {
-            Localidad baeza = localidadRepository.findByNombre("Baeza").orElseThrow();
-
-            Ayuntamiento aytoBaeza = new Ayuntamiento();
-            aytoBaeza.setEmail("admin@baeza.com");
-            aytoBaeza.setPassword(passwordEncoder.encode("1234"));
-            aytoBaeza.setRole(roleAyto);
-            aytoBaeza.setNombre("Ayuntamiento de Baeza");
-            aytoBaeza.setTelefono("600333444");
-            aytoBaeza.setDireccion("Pasaje del Cardenal Benavides, 1"); // Única
-            aytoBaeza.setLocalidad(baeza);
-            ayuntamientoRepository.save(aytoBaeza);
-
-            // CEMENTERIO BAEZA
-            Cementerio cemBaeza = Cementerio.builder()
-                    .nombre("Cementerio Municipal de Baeza")
-                    .telefono("653740001")
-                    .direccion("Calle Cementerio, 12")
-                    .ayuntamiento(aytoBaeza)
+            // 6. CLIENTE: JUAN EL "COMPRADOR"
+            Cliente clienteJuan = Cliente.builder()
+                    .email("juan@cliente.com")
+                    .password(passwordEncoder.encode("1234"))
+                    .role(roleCliente)
+                    .nombre("Juan")
+                    .apellidos("García Pérez")
+                    .dni("12345678Z")
+                    .telefono("666777888")
                     .build();
-            cementerioRepository.save(cemBaeza);
+            clienteRepository.save(clienteJuan);
 
-            // ZONAS Y PARCELAS (Baeza)
-            Zona zonaTumbas = createZona("Panteones Viejos", TipoZona.TUMBAS, cemBaeza);
-            createParcelasLibres(zonaTumbas, 2);
+            // 7. CONCESIÓN (Juan compra un nicho)
+            Concesion concesionJuan = Concesion.builder()
+                    .cliente(clienteJuan)
+                    .fechaCompra(LocalDate.now().minusYears(1))
+                    .fechaCaducidad(LocalDate.now().plusYears(49))
+                    .precio(new BigDecimal("1500.00"))
+                    .vencido(false)
+                    .build();
+            concesionRepository.save(concesionJuan);
 
-            System.out.println("--> Ecosistema Baeza creado");
-        }
+            // 8. PARCELAS
 
-        // 5. CLIENTE DE PRUEBA
-        if (!userRepository.existsByEmail("cliente@test.com")) {
-            Cliente cliente = new Cliente();
-            cliente.setEmail("cliente@test.com");
-            cliente.setPassword(passwordEncoder.encode("1234"));
-            cliente.setRole(roleCliente);
-            cliente.setNombre("Juan");
-            cliente.setApellidos("García Pérez");
-            cliente.setDni("12345678Z"); // Valida con tu @Pattern
-            cliente.setTelefono("666777888");
-            clienteRepository.save(cliente);
-            System.out.println("--> Cliente de prueba creado");
+            // 8.1 Parcela ocupada por la concesión de Juan
+            Parcela parcelaJuan = Parcela.builder()
+                    .coordenadaX(10.5)
+                    .coordenadaY(20.0)
+                    .capacidad(3)
+                    .foto("nicho_juan.jpg")
+                    .zona(zonaPatio4)
+                    .concesion(concesionJuan) // Ocupada
+                    .build();
+            parcelaRepository.save(parcelaJuan);
+
+            // 8.2 Difuntos en la parcela de Juan
+            Difunto abuelo = Difunto.builder()
+                    .nombre("Antonio")
+                    .apellidos("García López")
+                    .mensaje("Recuerdo de tus nietos")
+                    .nacimientoYear(1930)
+                    .defuncionYear(2020)
+                    .fechaEntierro(LocalDate.of(2020, 2, 15))
+                    .parcela(parcelaJuan)
+                    .build();
+            difuntoRepository.save(abuelo);
+
+            // 8.3 Parcelas Libres (Para probar tus CRUDs de asignar concesión luego)
+            createParcelasLibres(zonaPatio4, 5); // 5 Nichos libres
+            createParcelasLibres(zonaSanMiguel, 3); // 3 Tumbas libres
+
+            System.out.println("--- DATOS DE ÚBEDA CARGADOS EXITOSAMENTE ---");
         }
     }
 
@@ -135,10 +150,10 @@ public class DataInitializer implements CommandLineRunner {
     private void createParcelasLibres(Zona zona, int cantidad) {
         for (int i = 1; i <= cantidad; i++) {
             Parcela p = Parcela.builder()
-                    .coordenadaX((double) i * 10)
-                    .coordenadaY((double) i * 5)
-                    .capacidad(2)
-                    .foto("foto_parcela_" + i + ".jpg")
+                    .coordenadaX((double) i * 15)
+                    .coordenadaY((double) i * 10)
+                    .capacidad(zona.getTipo() == TipoZona.NICHOS ? 4 : 2)
+                    .foto("foto_libre_" + i + ".jpg")
                     .zona(zona)
                     .concesion(null) // LIBRE
                     .build();

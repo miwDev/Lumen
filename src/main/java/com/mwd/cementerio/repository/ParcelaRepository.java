@@ -3,5 +3,22 @@ package com.mwd.cementerio.repository;
 import com.mwd.cementerio.entity.Parcela;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ParcelaRepository extends JpaRepository<Parcela, Long>{
+import java.util.List;
+import java.util.Optional;
+
+public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
+
+    boolean existsByIdAndConcesion_Id(Long id1, Long id2);
+
+    List<Parcela> findByCoordenadaXAndCoordenadaY(Double x, Double y);
+
+    Optional<Parcela> findByDifuntos_Id(Long id);
+
+    List<Parcela> findByDifuntos_NombreIgnoreCaseAndDifuntos_ApellidosIgnoreCase(String nombre, String apellidos);
+
+    List<Parcela> findByZona_Id(Long id);
+
+    List<Parcela> findByConcesion_Id(Long id);
+
+    List<Parcela> findByConcesion_Cliente_Id(Long id);
 }

@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ParcelaResponseDTO {
+    private Long id;
     private Double coordenadaX;
     private Double coordenadaY;
     private int capacidad;
