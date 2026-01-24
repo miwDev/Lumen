@@ -25,9 +25,11 @@ public class Servicio {
     //@ValidateEnum #TODO
     private TipoServicio tipo;
 
-    @OneToMany(mappedBy = "servicio", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
+    @OneToMany(mappedBy = "servicio", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ServicioRealizado> serviciosRealizados = new ArrayList<>();
 
+    @Builder.Default
     @OneToMany(mappedBy = "servicio", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Tarifa> tarifas = new ArrayList<>();
 

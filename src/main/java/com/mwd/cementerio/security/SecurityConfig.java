@@ -30,6 +30,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/ayuntamientos/**").permitAll()
                         .requestMatchers("/api/cementerios/**").permitAll()
                         .requestMatchers("/api/zonas/**").permitAll()
+                        .requestMatchers("/api/difuntos/**").permitAll()
+                        .requestMatchers("/api/parcelas/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/parcelas/**").permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

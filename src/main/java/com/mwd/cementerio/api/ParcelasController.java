@@ -23,7 +23,7 @@ import java.util.List;
         produces = "application/json")
 @CrossOrigin(origins = "http://localhost:4200")
 @RequiredArgsConstructor
-public class parcelas {
+public class ParcelasController {
 
     private final ParcelaService parcelaService;
 

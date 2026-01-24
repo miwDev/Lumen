@@ -29,6 +29,7 @@ public class Localidad {
     @JoinColumn(name = "provincia_id")
     private Provincia provincia;
 
+    @Builder.Default
     @OneToMany(mappedBy = "localidad", fetch = FetchType.LAZY)
     private List<Ayuntamiento> ayuntamientos = new ArrayList<>();
 }

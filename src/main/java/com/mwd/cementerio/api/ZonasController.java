@@ -20,7 +20,7 @@ import java.util.List;
         produces = "application/json")
 @CrossOrigin(origins = "http://localhost:4200")
 @RequiredArgsConstructor
-public class zonas {
+public class ZonasController {
 
     private final ZonaService zonaService;
 

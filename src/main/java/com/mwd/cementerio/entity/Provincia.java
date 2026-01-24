@@ -22,6 +22,7 @@ public class Provincia {
     @NotBlank
     private String nombre;
 
+    @Builder.Default
     @OneToMany(mappedBy = "provincia", fetch = FetchType.LAZY)
     private List<Localidad> localidades = new ArrayList<>();
 }

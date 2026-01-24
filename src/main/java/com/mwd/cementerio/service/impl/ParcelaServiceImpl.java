@@ -98,13 +98,25 @@ public class ParcelaServiceImpl implements ParcelaService {
     }
 
     @Transactional
-    @Override
     public ParcelaResponseDTO update(Long id, ParcelaRequestDTO parcelaRequestDTO) {
-        Parcela parcelaEnt = parcelaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Parcela no encontrada por Id: " + id));
+        Parcela parcela = parcelaRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Parcela no encontrada"));
 
-        parcelaMapper.updateParcelaFromDTO(parcelaRequestDTO, parcelaEnt);
-        return parcelaMapper.toResponseDTO(parcelaRepository.save(parcelaEnt));
+        parcelaMapper.updateParcelaFromDTO(parcelaRequestDTO, parcela);
+
+        Zona nuevaZona = zonaRepository.findById(parcelaRequestDTO.getZonaId())
+                .orElseThrow(() -> new EntityNotFoundException("Zona no encontrada"));
+        parcela.setZona(nuevaZona);
+
+        if (parcelaRequestDTO.getConcesionId() != null) {
+            Concesion nuevaConcesion = concesionRepository.findById(parcelaRequestDTO.getConcesionId())
+                    .orElseThrow(() -> new EntityNotFoundException("Concesión no encontrada"));
+            parcela.setConcesion(nuevaConcesion);
+        } else {
+            parcela.setConcesion(null);
+        }
+
+        return parcelaMapper.toResponseDTO(parcelaRepository.save(parcela));
     }
 
     @Transactional

@@ -18,7 +18,7 @@ import java.util.List;
         produces = "application/json")
 @CrossOrigin(origins = "http://localhost:4200")
 @RequiredArgsConstructor
-public class cementerios {
+public class CementeriosController {
     private final CementerioService cementerioService;
 
     //GET

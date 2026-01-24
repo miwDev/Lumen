@@ -34,8 +34,8 @@ public class DifuntoRequestDTO {
     private String apellidos;
 
     @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-Z0-9áéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-zA-Z0-9áéíóúñ]*)*$",
-            message = "El nombre debe empezar con mayúscula y contener solo letras, números y espacios"
+            regexp = "^[A-ZÁÉÍÓÚÑ].*$",
+            message = "El mensaje debe empezar con mayúscula"
     )
     private String mensaje;
 
@@ -52,5 +52,8 @@ public class DifuntoRequestDTO {
     @Column(nullable = false)
     @NotNull
     private LocalDate fechaEntierro;
+
+    @NotNull
+    private Long parcelaId;
 
 }
