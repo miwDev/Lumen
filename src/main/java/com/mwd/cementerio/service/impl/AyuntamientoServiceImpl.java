@@ -3,9 +3,11 @@ package com.mwd.cementerio.service.impl;
 import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoRequestDTO;
 import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoResponseDTO;
 import com.mwd.cementerio.entity.Ayuntamiento;
+import com.mwd.cementerio.entity.Localidad;
 import com.mwd.cementerio.entity.Role;
 import com.mwd.cementerio.mapper.AyuntamientoMapper;
 import com.mwd.cementerio.repository.AyuntamientoRepository;
+import com.mwd.cementerio.repository.LocalidadRepository;
 import com.mwd.cementerio.service.AyuntamientoService;
 import com.mwd.cementerio.service.RoleService;
 import com.mwd.cementerio.service.UserService;
@@ -27,6 +29,7 @@ import java.util.List;
 public class AyuntamientoServiceImpl implements AyuntamientoService {
 
     private final AyuntamientoRepository ayuntamientoRepository;
+    private final LocalidadRepository localidadRepository;
     private final AyuntamientoMapper ayuntamientoMapper;
 
     private final UserService userService;
@@ -83,19 +86,22 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
                 .orElseThrow(() -> new EntityNotFoundException("Ayuntamiento no encontrado por cementerioId: " + id));
     }
 
+    @Override
     public AyuntamientoResponseDTO registerAyuntamiento(AyuntamientoRequestDTO aytoRequest) {
         if (userService.existsByEmail(aytoRequest.getEmail())) {
-            throw new IllegalArgumentException("Este email ya esta en uso");
-        } else {
-            Ayuntamiento ayuntamientoEnt = ayuntamientoMapper.toEntity(aytoRequest);
-
-            ayuntamientoEnt.setPassword(passwordEncoder.encode(ayuntamientoEnt.getPassword()));
-            Role role = roleService.findByName("AYUNTAMIENTO");
-
-            ayuntamientoEnt.setRole(role);
-
-            return ayuntamientoMapper.toResponseDTO(ayuntamientoRepository.save(ayuntamientoEnt));
+            throw new IllegalArgumentException("Este email ya está en uso");
         }
+
+        Localidad localidad = localidadRepository.findById(aytoRequest.getLocalidadId())
+                .orElseThrow(() -> new EntityNotFoundException("La localidad con ID " + aytoRequest.getLocalidadId() + " no existe"));
+
+        Ayuntamiento ayuntamientoEnt = ayuntamientoMapper.toEntity(aytoRequest);
+        ayuntamientoEnt.setLocalidad(localidad);
+
+        ayuntamientoEnt.setPassword(passwordEncoder.encode(ayuntamientoEnt.getPassword()));
+        ayuntamientoEnt.setRole(roleService.findByName("AYUNTAMIENTO"));
+
+        return ayuntamientoMapper.toResponseDTO(ayuntamientoRepository.save(ayuntamientoEnt));
     }
 
 

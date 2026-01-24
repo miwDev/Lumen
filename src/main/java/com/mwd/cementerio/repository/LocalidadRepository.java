@@ -15,4 +15,6 @@ public interface LocalidadRepository extends JpaRepository<Localidad, Long> {
 
     // Para obtener todas las localidades de una provincia concreta
     List<Localidad> findByProvincia_Id(Long provinciaId);
+
+    List<Localidad> findByProvincia_IdOrderByNombreAsc(Long provinciaId);
 }
