@@ -61,6 +61,20 @@ public class ParcelaServiceImpl implements ParcelaService {
     }
 
     @Override
+    public List<ParcelaResponseDTO> getByDifuntoNombre(String nombre, String apellidos) {
+        return parcelaRepository.findByDifuntos_NombreIgnoreCaseAndDifuntos_ApellidosIgnoreCase(nombre, apellidos).stream()
+                .map(parcelaMapper::toResponseDTO)
+                .toList();
+    }
+
+    @Override
+    public List<ParcelaResponseDTO> getByDifuntoInCementerio(String nombre, String apellidos, Long cementerioId) {
+        return parcelaRepository.findByDifuntoInCementerio(nombre, apellidos, cementerioId).stream()
+                .map(parcelaMapper::toResponseDTO)
+                .toList();
+    }
+
+    @Override
     public List<ParcelaResponseDTO> getByZonaId(Long id) {
         return parcelaRepository.findByZona_Id(id).stream()
                 .map(parcelaMapper::toResponseDTO)

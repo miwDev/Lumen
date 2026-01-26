@@ -15,5 +15,6 @@ public class ParcelaResponseDTO {
     private Double coordenadaY;
     private int capacidad;
     private Long concesionId;
-    private Long zonaId;
+    private String zonaNombre;
+    private String zonaTipo;
 }

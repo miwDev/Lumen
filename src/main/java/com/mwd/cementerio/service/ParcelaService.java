@@ -19,6 +19,10 @@ public interface ParcelaService {
 
     ParcelaResponseDTO getByDifuntoId(Long id);
 
+    List<ParcelaResponseDTO> getByDifuntoNombre(String nombre, String apellidos);
+
+    List<ParcelaResponseDTO> getByDifuntoInCementerio(String nombre, String apellidos, Long cementerioId);
+
     List<ParcelaResponseDTO> getByZonaId(Long id);
 
     List<ParcelaResponseDTO> getByCementerioId(Long id);

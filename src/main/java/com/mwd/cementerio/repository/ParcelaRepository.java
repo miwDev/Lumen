@@ -16,6 +16,8 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
 
     Optional<Parcela> findByDifuntos_Id(Long id);
 
+    List<Parcela> findByDifuntos_NombreIgnoreCaseAndDifuntos_ApellidosIgnoreCase(String nombre, String apellidos);
+
     List<Parcela> findByZona_Id(Long id);
 
     List<Parcela> findByZona_Cementerio_Id(Long id);
@@ -24,13 +26,13 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
 
     List<Parcela> findByConcesion_Cliente_Id(Long id);
 
-    @Query("SELECT p FROM parcela p " +
+    @Query("SELECT p FROM Parcela p " +
             "JOIN p.difuntos d " +
             "JOIN p.zona z " +
             "WHERE LOWER(d.nombre) LIKE LOWER(CONCAT('%', :nombre, '%')) " +
             "AND LOWER(d.apellidos) LIKE LOWER(CONCAT('%', :apellidos, '%')) " +
             "AND z.cementerio.id = :cementerioId")
-    List<Parcela> buscarPorDifuntoEnCementerio(
+    List<Parcela> findByDifuntoInCementerio(
             @Param("nombre") String nombre,
             @Param("apellidos") String apellidos,
             @Param("cementerioId") Long cementerioId

@@ -115,6 +115,24 @@ public class ParcelasController {
         return ResponseEntity.ok(parcelasResponse);
     }
 
+    @GetMapping("/difunto")
+    public ResponseEntity<List<ParcelaResponseDTO>> findByDifuntoNombre(
+            @RequestParam String nombre,
+            @RequestParam String apellidos) {
+        List<ParcelaResponseDTO> parcelasResponse = parcelaService.getByDifuntoNombre(nombre, apellidos);
+        return ResponseEntity.ok(parcelasResponse);
+    }
+
+    @GetMapping("/cementerio")
+    public ResponseEntity<List<ParcelaResponseDTO>> getByDifuntoInCementerio(
+            @RequestParam Long id,
+            @RequestParam String nombre,
+            @RequestParam String apellidos
+    ) {
+        List<ParcelaResponseDTO> parcelasResponseDTO = parcelaService.getByDifuntoInCementerio(nombre, apellidos, id);
+        return ResponseEntity.ok(parcelasResponseDTO);
+    }
+
     /**
      * Create response entity.
      *

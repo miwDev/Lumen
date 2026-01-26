@@ -41,6 +41,11 @@ public class Difunto {
     private String mensaje;
 
     @Column(nullable = false)
+    @NotBlank
+    //@Pattern con la sintax de la foto AAAAA.jpg/png...etc #TODO
+    private String foto;
+
+    @Column(nullable = false)
     @Min(1900)
     //@Present Validar que <= 2026 #TODO
     @Min(value = 1800, message = "El año de nacimiento no puede ser tan antiguo")
