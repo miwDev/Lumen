@@ -17,7 +17,9 @@ import org.springframework.stereotype.Component;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 @Component
 @RequiredArgsConstructor
@@ -37,32 +39,43 @@ public class DataInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;
 
+    private final Random random = new Random();
+    private final String[] NOMBRES = {"Antonio", "Manuel", "Jose", "Maria", "Carmen", "Ana", "Isabel", "Laura"};
+    private final String[] APELLIDOS = {"Garcia", "Gonzalez", "Rodriguez", "Fernandez", "Lopez", "Martinez"};
+
     @Override
     @Transactional
     public void run(String... args) throws Exception {
-        System.out.println("--- 🎓 INICIANDO CARGA MAESTRA DE DATOS (VERSION VITAMINADA) ---");
+        System.out.println("--- 🟢 INICIANDO CARGA DE DATOS (FINAL FIXED VERSION) ---");
 
-        // 1. CARGA DE GEOGRAFÍA (JSON)
+        // 1. CARGA GEOGRÁFICA
         if (provinciaRepository.count() == 0) {
-            System.out.println("--> Poblando Provincias...");
             try (InputStream is = getClass().getResourceAsStream("/data/provincias.json")) {
-                List<ProvinciaJsonDTO> dtos = objectMapper.readValue(is, new TypeReference<List<ProvinciaJsonDTO>>() {
-                });
-                for (ProvinciaJsonDTO dto : dtos) {
-                    provinciaRepository.save(Provincia.builder().id(Long.parseLong(dto.getCode())).nombre(dto.getLabel()).build());
+                if (is != null) {
+                    List<ProvinciaJsonDTO> dtos = objectMapper.readValue(is, new TypeReference<>() {
+                    });
+                    for (ProvinciaJsonDTO dto : dtos) {
+                        provinciaRepository.save(Provincia.builder().id(Long.parseLong(dto.getCode())).nombre(dto.getLabel()).build());
+                    }
                 }
             }
         }
+
         if (localidadRepository.count() == 0) {
-            System.out.println("--> Poblando Localidades...");
             try (InputStream is = getClass().getResourceAsStream("/data/localidades.json")) {
-                List<LocalidadJsonDTO> dtos = objectMapper.readValue(is, new TypeReference<List<LocalidadJsonDTO>>() {
-                });
-                for (LocalidadJsonDTO dto : dtos) {
-                    Long idProv = Long.parseLong(dto.getParentCode());
-                    provinciaRepository.findById(idProv).ifPresent(prov -> {
-                        localidadRepository.save(Localidad.builder().nombre(dto.getLabel()).provincia(prov).build());
+                if (is != null) {
+                    List<LocalidadJsonDTO> dtos = objectMapper.readValue(is, new TypeReference<>() {
                     });
+                    for (LocalidadJsonDTO dto : dtos) {
+                        String pc = dto.getParentCode();
+                        // Filtramos para no saturar: Jaén(23), Madrid(28), Barcelona(08), Sevilla(41), Valencia(46), Vizcaya(48), Zaragoza(50)
+                        if (pc.equals("23") || pc.equals("28") || pc.equals("08") || pc.equals("41") || pc.equals("46") || pc.equals("48") || pc.equals("50")) {
+                            Long idProv = Long.parseLong(pc);
+                            provinciaRepository.findById(idProv).ifPresent(prov -> {
+                                localidadRepository.save(Localidad.builder().nombre(dto.getLabel()).provincia(prov).build());
+                            });
+                        }
+                    }
                 }
             }
         }
@@ -72,93 +85,179 @@ public class DataInitializer implements CommandLineRunner {
         Role roleAyto = createRoleIfNotFound("AYUNTAMIENTO");
         Role roleCliente = createRoleIfNotFound("CLIENTE");
 
-        // 3. ECOSISTEMA DE ÚBEDA
-        if (!userRepository.existsByEmail("admin@ubeda.com")) {
-            Localidad ubeda = localidadRepository.findByNombre("Úbeda").stream()
-                    .filter(l -> l.getProvincia().getId() == 23L).findFirst().orElseThrow();
+        // 3. GENERAR CLIENTES
+        if (clienteRepository.count() == 0) {
+            List<Cliente> clientes = new ArrayList<>();
+            for (int i = 0; i < 15; i++) {
+                clientes.add(createClienteRandom(roleCliente, i));
+            }
 
-            Ayuntamiento aytoUbeda = Ayuntamiento.builder()
-                    .email("admin@ubeda.com").password(passwordEncoder.encode("1234"))
-                    .role(roleAyto).nombre("Ayuntamiento de Úbeda").telefono("600111222")
-                    .direccion("Plaza Vázquez de Molina, 1").localidad(ubeda).build();
-            ayuntamientoRepository.save(aytoUbeda);
+            // 4. ESCENARIOS (TOTAL 7 CEMENTERIOS)
+            // IMPORTANTE: El orden importa si hay dependencias, pero aquí son independientes
+            createEscenarioUbeda(roleAyto, clientes);
+            createEscenarioSimple("Madrid", "Madrid", "Cementerio de la Almudena", 28L, roleAyto, clientes);
+            createEscenarioSimple("Barcelona", "Barcelona", "Cementerio de Montjuïc", 8L, roleAyto, clientes);
+            createEscenarioSimple("Sevilla", "Sevilla", "Cementerio de San Fernando", 41L, roleAyto, clientes);
+            createEscenarioSimple("Valencia", "Valencia", "Cementerio General de Valencia", 46L, roleAyto, clientes);
+            createEscenarioSimple("Bilbao", "Vizcaya", "Cementerio de Derio", 48L, roleAyto, clientes);
+            createEscenarioSimple("Zaragoza", "Zaragoza", "Cementerio de Torrero", 50L, roleAyto, clientes);
+        }
 
-            Cementerio cemUbeda = Cementerio.builder()
-                    .nombre("Cementerio San Nicasio").telefono("653750001")
-                    .direccion("Carretera de Vilches, S/N").ayuntamiento(aytoUbeda)
-                    .mapaUrl("assets/maps/san_nicasio_map.jpg").build();
-            cementerioRepository.save(cemUbeda);
+        System.out.println("--- ✅ CARGA COMPLETA SIN ERRORES ---");
+    }
 
-            Zona zonaNichos = createZona("Patio Cuarto", TipoZona.NICHOS, cemUbeda);
-            Zona zonaTumbas = createZona("San Miguel", TipoZona.TUMBAS, cemUbeda);
+    // ======================================================================================
+    // ESCENARIOS
+    // ======================================================================================
 
-            // 4. CLIENTES ADICIONALES
-            Cliente cliente1 = createCliente("juan@test.com", "Juan", "García Pérez", "12345678Z", roleCliente);
-            Cliente cliente2 = createCliente("maria@test.com", "Maria", "López Ruiz", "87654321X", roleCliente);
+    private void createEscenarioUbeda(Role roleAyto, List<Cliente> clientes) {
+        if (userRepository.existsByEmail("admin@ubeda.com")) return;
 
-            // 5. CONCESIONES
-            Concesion con1 = createConcesion(cliente1, LocalDate.now().minusYears(10), 50, "1200.00");
-            Concesion con2 = createConcesion(cliente2, LocalDate.now().minusYears(49), 50, "800.00"); // A punto de caducar
+        Localidad ubeda = buscarLocalidad("Úbeda", 23L);
+        Ayuntamiento ayto = Ayuntamiento.builder()
+                .email("admin@ubeda.com").password(passwordEncoder.encode("1234"))
+                .role(roleAyto).nombre("Ayuntamiento de Úbeda")
+                .telefono("653750000") // 9 digitos empezando por 6
+                .direccion("Plaza Vázquez de Molina, 1").localidad(ubeda).build();
+        ayuntamientoRepository.save(ayto);
 
-            // 6. PARCELA FAMILIAR (Nicho ocupado por 2 personas)
-            Parcela n1 = Parcela.builder().coordenadaX(1.0).coordenadaY(1.0).capacidad(4)
-                    .foto("nicho_familiar.jpg").zona(zonaNichos).concesion(con1).build();
-            parcelaRepository.save(n1);
+        Cementerio c1 = createCementerio(ayto, "Cementerio San Nicasio", "Ctra. Vilches S/N - Ubeda", "assets/maps/san_nicasio_map.jpg");
 
-            createDifunto(n1, "Antonio", "García Saura", 1920, 1995, "Padre ejemplar");
-            createDifunto(n1, "Isabel", "Pérez Ramos", 1925, 2005, "Siempre en nuestro corazón");
+        Zona z1 = createZona("Patio Cuarto", TipoZona.NICHOS, c1);
+        generateGridParcelas(z1, 6, 3, 4, clientes, 0.7);
 
-            // 7. PARCELA INDIVIDUAL (Tumba)
-            Parcela t1 = Parcela.builder().coordenadaX(50.0).coordenadaY(50.0).capacidad(2)
-                    .foto("tumba_lopez.jpg").zona(zonaTumbas).concesion(con2).build();
-            parcelaRepository.save(t1);
+        Zona z2 = createZona("San Miguel", TipoZona.TUMBAS, c1);
+        generateGridParcelas(z2, 4, 2, 2, clientes, 0.5);
 
-            createDifunto(t1, "Ricardo", "López Senior", 1940, 2021, "Descansa en paz");
+        Zona z3 = createZona("Cripta Antigua", TipoZona.CRIPTA, c1);
+        generateGridParcelas(z3, 3, 1, 6, clientes, 0.3);
+    }
 
-            // 8. RELLENO DE PARCELAS LIBRES
-            createParcelasLibres(zonaNichos, 10);
-            createParcelasLibres(zonaTumbas, 5);
+    private void createEscenarioSimple(String ciudad, String provincia, String nombreCem, Long provId, Role roleAyto, List<Cliente> clientes) {
+        String email = "admin@" + ciudad.toLowerCase().replace("ñ", "n").replace(" ", "") + ".com";
+        if (userRepository.existsByEmail(email)) return;
 
-            System.out.println("--- ✅ BASE DE DATOS POBLADA CON ÉXITO ---");
+        Localidad loc = buscarLocalidad(ciudad, provId);
+
+        Ayuntamiento ayto = Ayuntamiento.builder()
+                .email(email).password(passwordEncoder.encode("1234"))
+                .role(roleAyto).nombre("Ayuntamiento de " + ciudad)
+                .telefono("600" + String.format("%02d", provId) + "0000")
+                .direccion("Plaza Mayor, 1 - " + ciudad) // Hacemos la dirección única
+                .localidad(loc).build();
+        ayuntamientoRepository.save(ayto);
+
+        // CORRECCIÓN CLAVE: Dirección única concatenando la ciudad
+        Cementerio c = createCementerio(ayto, nombreCem, "Calle del Silencio, S/N - " + ciudad, null);
+
+        Zona z = createZona("Zona Principal", TipoZona.NICHOS, c);
+        generateGridParcelas(z, 5, 2, 3, clientes, 0.4);
+    }
+
+    // ======================================================================================
+    // LÓGICA DE GENERACIÓN
+    // ======================================================================================
+
+    private void generateGridParcelas(Zona zona, int cols, int rows, int capacidad, List<Cliente> clientes, double ocupacion) {
+        for (int x = 1; x <= cols; x++) {
+            for (int y = 1; y <= rows; y++) {
+                Parcela p = Parcela.builder()
+                        .coordenadaX((double) x).coordenadaY((double) y)
+                        .capacidad(capacidad)
+                        .foto("assets/parcelas/p_default.jpg")
+                        .zona(zona)
+                        .build();
+
+                if (random.nextDouble() < ocupacion) {
+                    Cliente c = clientes.get(random.nextInt(clientes.size()));
+                    boolean caducada = random.nextDouble() < 0.15;
+                    int yearsAgo = caducada ? 55 : random.nextInt(30);
+                    Concesion con = createConcesion(c, LocalDate.now().minusYears(yearsAgo), 50);
+                    p.setConcesion(con);
+                    parcelaRepository.save(p);
+
+                    int numDifuntos = random.nextInt(Math.min(2, capacidad)) + 1;
+                    for (int d = 0; d < numDifuntos; d++) {
+                        createDifuntoRandom(p);
+                    }
+                } else {
+                    p.setConcesion(null);
+                    parcelaRepository.save(p);
+                }
+            }
         }
     }
 
-    // --- MÉTODOS AUXILIARES PARA LIMPIAR EL CÓDIGO ---
+    // ======================================================================================
+    // HELPERS
+    // ======================================================================================
 
-    private Cliente createCliente(String email, String nombre, String apellidos, String dni, Role role) {
+    private Cliente createClienteRandom(Role role, int index) {
+        String nombre = NOMBRES[random.nextInt(NOMBRES.length)];
+        String apellido = APELLIDOS[random.nextInt(APELLIDOS.length)];
+
+        String telefono = "6" + String.format("%08d", 10000000 + index);
+        String dni = String.format("%08d", 10000000 + index) + "A";
+
         return clienteRepository.save(Cliente.builder()
-                .email(email).password(passwordEncoder.encode("1234"))
-                .role(role).nombre(nombre).apellidos(apellidos)
-                .dni(dni).telefono("600000000").build());
+                .email("cliente" + index + "@test.com").password(passwordEncoder.encode("1234"))
+                .role(role).nombre(nombre).apellidos(apellido + " " + APELLIDOS[random.nextInt(APELLIDOS.length)])
+                .dni(dni)
+                .telefono(telefono)
+                .build());
     }
 
-    private Concesion createConcesion(Cliente c, LocalDate fecha, int años, String precio) {
-        return concesionRepository.save(Concesion.builder()
-                .cliente(c).fechaCompra(fecha).fechaCaducidad(fecha.plusYears(años))
-                .precio(new BigDecimal(precio)).vencido(false).build());
-    }
+    private void createDifuntoRandom(Parcela p) {
+        String nombre = NOMBRES[random.nextInt(NOMBRES.length)];
+        String apellido = APELLIDOS[random.nextInt(APELLIDOS.length)];
+        int yearDef = 1990 + random.nextInt(34);
 
-    private void createDifunto(Parcela p, String nom, String ape, int nac, int def, String msg) {
         difuntoRepository.save(Difunto.builder()
-                .nombre(nom).apellidos(ape).nacimientoYear(nac).defuncionYear(def)
-                .mensaje(msg).fechaEntierro(LocalDate.of(def, 1, 1).plusDays(2))
+                .nombre(nombre).apellidos(apellido + " " + APELLIDOS[random.nextInt(APELLIDOS.length)])
+                .nacimientoYear(yearDef - random.nextInt(80))
+                .defuncionYear(yearDef)
+                .mensaje(random.nextBoolean() ? "D.E.P" : "Recuerdo familiar")
+                .fechaEntierro(LocalDate.of(yearDef, 2, 1))
                 .parcela(p).build());
     }
 
-    private Role createRoleIfNotFound(String name) {
-        return roleRepository.findByName(name).orElseGet(() -> roleRepository.save(Role.builder().name(name).build()));
+    private Cementerio createCementerio(Ayuntamiento ayto, String nombre, String dir, String mapUrl) {
+        String telefono = "6" + String.format("%08d", random.nextInt(99999999));
+
+        return cementerioRepository.save(Cementerio.builder()
+                .nombre(nombre).telefono(telefono).direccion(dir)
+                .ayuntamiento(ayto).mapaUrl(mapUrl).build());
     }
 
     private Zona createZona(String nombre, TipoZona tipo, Cementerio cem) {
         return zonaRepository.save(Zona.builder().nombre(nombre).tipo(tipo).cementerio(cem).build());
     }
 
-    private void createParcelasLibres(Zona zona, int cantidad) {
-        for (int i = 1; i <= cantidad; i++) {
-            parcelaRepository.save(Parcela.builder()
-                    .coordenadaX((double) i * 5).coordenadaY((double) i * 2)
-                    .capacidad(2).foto("libre.jpg").zona(zona).concesion(null).build());
-        }
+    private Concesion createConcesion(Cliente c, LocalDate fecha, int años) {
+        LocalDate caducidad = fecha.plusYears(años);
+        return concesionRepository.save(Concesion.builder()
+                .cliente(c).fechaCompra(fecha).fechaCaducidad(caducidad)
+                .precio(new BigDecimal(1000)).vencido(LocalDate.now().isAfter(caducidad)).build());
+    }
+
+    private Role createRoleIfNotFound(String name) {
+        return roleRepository.findByName(name).orElseGet(() -> roleRepository.save(Role.builder().name(name).build()));
+    }
+
+    // CORRECCIÓN FINAL: Manejo de lista y fallback seguro
+    private Localidad buscarLocalidad(String nombre, Long provId) {
+        // Puede devolver varios, usamos una lista
+        List<Localidad> localidades = localidadRepository.findByNombreContainingIgnoreCase(nombre);
+
+        return localidades.stream()
+                .filter(l -> l.getProvincia().getId().equals(provId))
+                .findFirst()
+                .orElseGet(() -> {
+                    Provincia p = provinciaRepository.findById(provId).orElseGet(() ->
+                            provinciaRepository.save(Provincia.builder().id(provId).nombre("Provincia " + provId).build())
+                    );
+                    return localidadRepository.save(Localidad.builder().nombre(nombre).provincia(p).build());
+                });
     }
 
     @Data

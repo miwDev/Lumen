@@ -18,5 +18,5 @@ public interface ZonaRepository extends JpaRepository<Zona, Long> {
 
     List<Zona> findByCementerio_Id(Long id);
 
-    List<Zona> findDistinctByParcelas_Difuntos_NombreIgnoreCaseAndParcelas_Difuntos_ApellidosIgnoreCase(String nombre, String apellidos);
+    List<Zona> findDistinctByParcelas_Difuntos_NombreContainingIgnoreCaseAndParcelas_Difuntos_ApellidosContainingIgnoreCase(String nombre, String apellidos);
 }

@@ -27,6 +27,13 @@ public class ParcelasController {
 
     private final ParcelaService parcelaService;
 
+
+    @GetMapping("")
+    public ResponseEntity<List<ParcelaResponseDTO>> getAll() {
+        List<ParcelaResponseDTO> parcelaResponseDTO = parcelaService.getAll();
+        return ResponseEntity.ok(parcelaResponseDTO);
+    }
+
     /**
      * Gets by id.
      *
@@ -75,6 +82,12 @@ public class ParcelasController {
     @GetMapping("/zona/{id}")
     public ResponseEntity<List<ParcelaResponseDTO>> findByZonaId(@PathVariable Long id) {
         List<ParcelaResponseDTO> parcelasResponse = parcelaService.getByZonaId(id);
+        return ResponseEntity.ok(parcelasResponse);
+    }
+
+    @GetMapping("/cementerio/{id}")
+    public ResponseEntity<List<ParcelaResponseDTO>> findByCementerioId(@PathVariable Long id) {
+        List<ParcelaResponseDTO> parcelasResponse = parcelaService.getByCementerioId(id);
         return ResponseEntity.ok(parcelasResponse);
     }
 

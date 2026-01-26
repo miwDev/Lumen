@@ -26,7 +26,7 @@ public interface AyuntamientoRepository extends JpaRepository<Ayuntamiento, Long
      * @param nombreLoc the nombre loc
      * @return the list
      */
-    List<Ayuntamiento> findByLocalidad_Nombre(String nombreLoc);
+    List<Ayuntamiento> findByLocalidad_NombreContainingIgnoreCase(String nombreLoc);
 
     /**
      * Find by provincia nombre list.
@@ -50,5 +50,5 @@ public interface AyuntamientoRepository extends JpaRepository<Ayuntamiento, Long
      * @param nombreCementerio the nombre cementerio
      * @return the optional
      */
-    Optional<Ayuntamiento> findByCementerios_Nombre(String nombreCementerio);
+    Optional<Ayuntamiento> findByCementerios_NombreContainingIgnoreCase(String nombreCementerio);
 }

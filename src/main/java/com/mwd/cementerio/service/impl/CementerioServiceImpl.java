@@ -56,7 +56,7 @@ public class CementerioServiceImpl implements CementerioService {
 
     @Override
     public List<CementerioResponseDTO> findByNombre(String nombre) {
-        return cementerioRepository.findByNombre(nombre).stream()
+        return cementerioRepository.findByNombreContainingIgnoreCase(nombre).stream()
                 .map(cementerioMapper::toResponseDTO)
                 .toList();
     }
@@ -70,14 +70,14 @@ public class CementerioServiceImpl implements CementerioService {
 
     @Override
     public List<CementerioResponseDTO> findByAyuntamientoNombre(String nombre) {
-        return cementerioRepository.findByAyuntamiento_Nombre(nombre).stream()
+        return cementerioRepository.findByAyuntamiento_NombreContainingIgnoreCase(nombre).stream()
                 .map(cementerioMapper::toResponseDTO)
                 .toList();
     }
 
     @Override
     public List<CementerioResponseDTO> findByLocalidadNombre(String nombre) {
-        return cementerioRepository.findByAyuntamiento_Localidad_Nombre(nombre).stream()
+        return cementerioRepository.findByAyuntamiento_Localidad_NombreContainingIgnoreCase(nombre).stream()
                 .map(cementerioMapper::toResponseDTO)
                 .toList();
     }
@@ -100,13 +100,21 @@ public class CementerioServiceImpl implements CementerioService {
     }
 
     // @PUT
-    @Transactional
     @Override
-    public CementerioResponseDTO update(Long id, CementerioRequestDTO cementerioRequestDTO) {
-        Cementerio cementerioEnt = cementerioRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Cementerio no encontrado con ID: " + id));
-        cementerioMapper.updateCementerioFromDTO(cementerioRequestDTO, cementerioEnt);
-        return cementerioMapper.toResponseDTO(cementerioRepository.save(cementerioEnt));
+    @Transactional
+    public CementerioResponseDTO update(Long id, CementerioRequestDTO dto) {
+        Cementerio cementerio = cementerioRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cementerio no encontrado: " + id));
+
+        cementerioMapper.updateCementerioFromDTO(dto, cementerio);
+
+        if (dto.getAyuntamientoId() != null) {
+            Ayuntamiento ayto = ayuntamientoRepository.findById(dto.getAyuntamientoId())
+                    .orElseThrow(() -> new EntityNotFoundException("Ayuntamiento no encontrado"));
+            cementerio.setAyuntamiento(ayto);
+        }
+
+        return cementerioMapper.toResponseDTO(cementerioRepository.save(cementerio));
     }
 
     @Override

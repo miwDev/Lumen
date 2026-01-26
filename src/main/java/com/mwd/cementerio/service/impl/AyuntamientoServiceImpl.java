@@ -4,7 +4,6 @@ import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoRequestDTO;
 import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoResponseDTO;
 import com.mwd.cementerio.entity.Ayuntamiento;
 import com.mwd.cementerio.entity.Localidad;
-import com.mwd.cementerio.entity.Role;
 import com.mwd.cementerio.mapper.AyuntamientoMapper;
 import com.mwd.cementerio.repository.AyuntamientoRepository;
 import com.mwd.cementerio.repository.LocalidadRepository;
@@ -59,7 +58,7 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
 
     @Override
     public List<AyuntamientoResponseDTO> findByNombreLocalidad(String nombreLoc) {
-        return ayuntamientoRepository.findByLocalidad_Nombre(nombreLoc)
+        return ayuntamientoRepository.findByLocalidad_NombreContainingIgnoreCase(nombreLoc)
                 .stream()
                 .map(ayuntamientoMapper::toResponseDTO)
                 .toList();
@@ -74,7 +73,7 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
 
     @Override
     public AyuntamientoResponseDTO findByCementerioNombre(String nombreCementerio) {
-        return ayuntamientoRepository.findByCementerios_Nombre(nombreCementerio)
+        return ayuntamientoRepository.findByCementerios_NombreContainingIgnoreCase(nombreCementerio)
                 .map(ayuntamientoMapper::toResponseDTO)
                 .orElseThrow(() -> new EntityNotFoundException("Ayuntamiento no encontrado por cementerio: " + nombreCementerio));
     }
@@ -105,16 +104,21 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
     }
 
 
-    @Transactional
     @Override
-    public AyuntamientoResponseDTO update(Long id, AyuntamientoRequestDTO aytoDTO) {
+    @Transactional
+    public AyuntamientoResponseDTO update(Long id, AyuntamientoRequestDTO dto) {
+        Ayuntamiento ayto = ayuntamientoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Ayuntamiento no encontrado: " + id));
 
-        Ayuntamiento ayuntamientoEnt = ayuntamientoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Ayuntamiento no encontrado con id: " + id));
-        ayuntamientoMapper.updateAyuntamientoFromDTO(aytoDTO, ayuntamientoEnt);
+        ayuntamientoMapper.updateAyuntamientoFromDTO(dto, ayto);
 
+        if (dto.getLocalidadId() != null) {
+            Localidad localidad = localidadRepository.findById(dto.getLocalidadId())
+                    .orElseThrow(() -> new EntityNotFoundException("Localidad no encontrada: " + dto.getLocalidadId()));
+            ayto.setLocalidad(localidad);
+        }
 
-        return ayuntamientoMapper.toResponseDTO(ayuntamientoRepository.save(ayuntamientoEnt));
+        return ayuntamientoMapper.toResponseDTO(ayuntamientoRepository.save(ayto));
     }
 
     @Transactional

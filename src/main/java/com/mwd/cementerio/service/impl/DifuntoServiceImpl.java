@@ -47,7 +47,7 @@ public class DifuntoServiceImpl implements DifuntoService {
 
     @Override
     public DifuntoResponseDTO getByNombreCompleto(String nombre, String apellidos) {
-        return difuntoRepository.findByNombreAndApellidos(nombre, apellidos)
+        return difuntoRepository.findByNombreContainingIgnoreCaseOrApellidosContainingIgnoreCase(nombre, apellidos)
                 .map(difuntoMapper::toResponseDTO)
                 .orElseThrow(() -> new EntityNotFoundException("Difunto no encontrada por Nombre y apellidos: " + nombre + ", " + apellidos));
     }

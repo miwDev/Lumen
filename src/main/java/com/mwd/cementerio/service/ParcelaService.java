@@ -11,6 +11,8 @@ public interface ParcelaService {
 
     boolean existsInConcesion(Long parcelaId, Long concesionId);
 
+    List<ParcelaResponseDTO> getAll();
+
     ParcelaResponseDTO getById(Long id);
 
     List<ParcelaResponseDTO> findByCoordenadas(Double x, Double y);
@@ -18,6 +20,8 @@ public interface ParcelaService {
     ParcelaResponseDTO getByDifuntoId(Long id);
 
     List<ParcelaResponseDTO> getByZonaId(Long id);
+
+    List<ParcelaResponseDTO> getByCementerioId(Long id);
 
     List<ParcelaResponseDTO> getByConcesionId(Long id);
 

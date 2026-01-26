@@ -33,6 +33,13 @@ public class ParcelaServiceImpl implements ParcelaService {
     }
 
     @Override
+    public List<ParcelaResponseDTO> getAll() {
+        return parcelaRepository.findAll().stream()
+                .map(parcelaMapper::toResponseDTO)
+                .toList();
+    }
+
+    @Override
     public ParcelaResponseDTO getById(Long id) {
         return parcelaRepository.findById(id)
                 .map(parcelaMapper::toResponseDTO)
@@ -56,6 +63,13 @@ public class ParcelaServiceImpl implements ParcelaService {
     @Override
     public List<ParcelaResponseDTO> getByZonaId(Long id) {
         return parcelaRepository.findByZona_Id(id).stream()
+                .map(parcelaMapper::toResponseDTO)
+                .toList();
+    }
+
+    @Override
+    public List<ParcelaResponseDTO> getByCementerioId(Long id) {
+        return parcelaRepository.findByZona_Cementerio_Id(id).stream()
                 .map(parcelaMapper::toResponseDTO)
                 .toList();
     }

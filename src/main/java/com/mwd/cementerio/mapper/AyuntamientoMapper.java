@@ -22,7 +22,10 @@ public interface AyuntamientoMapper {
     @Mapping(source = "localidadId", target = "localidad.id")
     Ayuntamiento toEntity(AyuntamientoRequestDTO requestDTO);
 
-    @Mapping(source = "localidadId", target = "localidad.id")
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "role", ignore = true)
+    @Mapping(target = "cementerios", ignore = true)
+    @Mapping(target = "localidad", ignore = true)
     void updateAyuntamientoFromDTO(AyuntamientoRequestDTO aytoDTO, @MappingTarget Ayuntamiento ayto);
 
 }

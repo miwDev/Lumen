@@ -24,7 +24,6 @@ public interface CementerioMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "zonas", ignore = true)
-    @Mapping(target = "tarifas", ignore = true)
-    @Mapping(source = "ayuntamientoId", target = "ayuntamiento.id")
-    void updateCementerioFromDTO(CementerioRequestDTO cementerioRequestDTO, @MappingTarget Cementerio cementerio);
+    @Mapping(target = "ayuntamiento", ignore = true)
+    void updateCementerioFromDTO(CementerioRequestDTO dto, @MappingTarget Cementerio entity);
 }

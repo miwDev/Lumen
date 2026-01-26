@@ -1,6 +1,5 @@
 package com.mwd.cementerio.service.impl;
 
-import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoResponseDTO;
 import com.mwd.cementerio.dto.zona.ZonaRequestDTO;
 import com.mwd.cementerio.dto.zona.ZonaResponseDTO;
 import com.mwd.cementerio.entity.Cementerio;
@@ -11,12 +10,10 @@ import com.mwd.cementerio.repository.ZonaRepository;
 import com.mwd.cementerio.service.ZonaService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -60,7 +57,7 @@ public class ZonaServiceImpl implements ZonaService {
 
     @Override
     public List<ZonaResponseDTO> getZonaByNombreDifunto(String nombre, String apellidos) {
-        return zonaRepository.findDistinctByParcelas_Difuntos_NombreIgnoreCaseAndParcelas_Difuntos_ApellidosIgnoreCase(nombre, apellidos)
+        return zonaRepository.findDistinctByParcelas_Difuntos_NombreContainingIgnoreCaseAndParcelas_Difuntos_ApellidosContainingIgnoreCase(nombre, apellidos)
                 .stream()
                 .map(zonaMapper::toResponseDTO)
                 .toList();
@@ -83,13 +80,21 @@ public class ZonaServiceImpl implements ZonaService {
         }
     }
 
-    @Transactional
     @Override
-    public ZonaResponseDTO update(Long id, ZonaRequestDTO zonaRequestDTO) {
-        Zona zonaEnt = zonaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Zona no encontrada con ID: " + id));
-        zonaMapper.updateZonaFromDTO(zonaRequestDTO, zonaEnt);
-        return zonaMapper.toResponseDTO(zonaRepository.save(zonaEnt));
+    @Transactional
+    public ZonaResponseDTO update(Long id, ZonaRequestDTO dto) {
+        Zona zona = zonaRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Zona no encontrada: " + id));
+
+        zonaMapper.updateZonaFromDTO(dto, zona);
+
+        if (dto.getCementerioId() != null) {
+            Cementerio cementerio = cementerioRepository.findById(dto.getCementerioId())
+                    .orElseThrow(() -> new EntityNotFoundException("Cementerio no encontrado"));
+            zona.setCementerio(cementerio);
+        }
+
+        return zonaMapper.toResponseDTO(zonaRepository.save(zona));
     }
 
     @Override

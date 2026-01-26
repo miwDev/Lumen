@@ -13,7 +13,7 @@ public interface DifuntoRepository extends JpaRepository<Difunto, Long> {
 
     Optional<Difunto> findByNombre(String nombre);
 
-    Optional<Difunto> findByNombreAndApellidos(String nombre, String apellidos);
+    Optional<Difunto> findByNombreContainingIgnoreCaseOrApellidosContainingIgnoreCase(String nombre, String apellidos);
 
     List<Difunto> findByNacimientoYear(int year);
 
