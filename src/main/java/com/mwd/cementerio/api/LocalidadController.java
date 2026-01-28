@@ -25,4 +25,6 @@ public class LocalidadController {
         List<LocalidadResponse> localidades = localidadService.findAllByProvinciaId(id);
         return ResponseEntity.ok(localidades);
     }
+
+
 }

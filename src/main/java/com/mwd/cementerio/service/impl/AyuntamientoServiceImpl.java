@@ -16,12 +16,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-/**
- * The type Ayuntamiento service.
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -33,8 +31,21 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
 
     private final UserService userService;
     private final RoleService roleService;
+    private final StorageService storageService;
     private final PasswordEncoder passwordEncoder;
 
+    @Override
+    public boolean existsByEmail(String email) {
+        return ayuntamientoRepository.existsByEmail(email);
+    }
+
+    @Override
+    public List<AyuntamientoResponseDTO> findAll() {
+        return ayuntamientoRepository.findAll()
+                .stream()
+                .map(ayuntamientoMapper::toResponseDTO)
+                .toList();
+    }
 
     @Override
     public AyuntamientoResponseDTO findById(Long id) {
@@ -43,17 +54,11 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
                 .orElseThrow(() -> new EntityNotFoundException("Ayuntamiento no encontrado con id: " + id));
     }
 
-    /**
-     * Metodo para recibir un objeto Ayuntamiento por su nombre
-     *
-     * @param nombre String nombre del ayto
-     * @return Optional del ayto (puede no haber aytos con ese nombre)
-     */
     @Override
-    public AyuntamientoResponseDTO findByNombre(String nombre) {
-        return ayuntamientoRepository.findByNombre(nombre)
+    public List<AyuntamientoResponseDTO> findByNombre(String nombre) {
+        return ayuntamientoRepository.findByNombreContainingIgnoreCase(nombre).stream()
                 .map(ayuntamientoMapper::toResponseDTO)
-                .orElseThrow(() -> new EntityNotFoundException("Ayuntamiento no encontrado con nombre: " + nombre));
+                .toList();
     }
 
     @Override
@@ -86,7 +91,11 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
     }
 
     @Override
-    public AyuntamientoResponseDTO registerAyuntamiento(AyuntamientoRequestDTO aytoRequest) {
+    public AyuntamientoResponseDTO registerAyuntamiento(AyuntamientoRequestDTO aytoRequest, MultipartFile foto) {
+        if (aytoRequest.getPassword() == null || aytoRequest.getPassword().isBlank()) {
+            throw new IllegalArgumentException("La contraseña es obligatoria para el registro");
+        }
+
         if (userService.existsByEmail(aytoRequest.getEmail())) {
             throw new IllegalArgumentException("Este email ya está en uso");
         }
@@ -96,26 +105,46 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
 
         Ayuntamiento ayuntamientoEnt = ayuntamientoMapper.toEntity(aytoRequest);
         ayuntamientoEnt.setLocalidad(localidad);
-
         ayuntamientoEnt.setPassword(passwordEncoder.encode(ayuntamientoEnt.getPassword()));
         ayuntamientoEnt.setRole(roleService.findByName("AYUNTAMIENTO"));
+
+        if (foto != null && !foto.isEmpty()) {
+            String rutaFoto = storageService.store(foto, "aytoProfiles");
+            ayuntamientoEnt.setFoto(rutaFoto);
+        }
 
         return ayuntamientoMapper.toResponseDTO(ayuntamientoRepository.save(ayuntamientoEnt));
     }
 
-
     @Override
     @Transactional
-    public AyuntamientoResponseDTO update(Long id, AyuntamientoRequestDTO dto) {
+    public AyuntamientoResponseDTO update(Long id, AyuntamientoRequestDTO dto, MultipartFile foto) {
         Ayuntamiento ayto = ayuntamientoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Ayuntamiento no encontrado: " + id));
 
+        String oldPassword = ayto.getPassword();
+
         ayuntamientoMapper.updateAyuntamientoFromDTO(dto, ayto);
+
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            ayto.setPassword(passwordEncoder.encode(dto.getPassword()));
+        } else {
+            ayto.setPassword(oldPassword);
+        }
 
         if (dto.getLocalidadId() != null) {
             Localidad localidad = localidadRepository.findById(dto.getLocalidadId())
                     .orElseThrow(() -> new EntityNotFoundException("Localidad no encontrada: " + dto.getLocalidadId()));
             ayto.setLocalidad(localidad);
+        }
+
+        if (foto != null && !foto.isEmpty()) {
+            if (ayto.getFoto() != null) {
+                storageService.deleteFile(ayto.getFoto());
+            }
+
+            String rutaFoto = storageService.store(foto, "aytoProfiles");
+            ayto.setFoto(rutaFoto);
         }
 
         return ayuntamientoMapper.toResponseDTO(ayuntamientoRepository.save(ayto));

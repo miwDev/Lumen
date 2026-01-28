@@ -1,10 +1,10 @@
 package com.mwd.cementerio.service.impl;
 
 import com.mwd.cementerio.dto.provincia.ProvinciaResponse;
-import com.mwd.cementerio.entity.Provincia;
 import com.mwd.cementerio.mapper.geoMapper;
 import com.mwd.cementerio.repository.ProvinciaRepository;
 import com.mwd.cementerio.service.ProvinciaService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,5 +22,12 @@ public class ProvinciaServiceImpl implements ProvinciaService {
         return provinciaRepository.findAll().stream()
                 .map(geoMapper::toProvinciaResponse)
                 .toList();
+    }
+
+    @Override
+    public ProvinciaResponse findByLocalidadId(Long id) {
+        return provinciaRepository.findByLocalidades_Id(id)
+                .map(geoMapper::toProvinciaResponse)
+                .orElseThrow(() -> new EntityNotFoundException("Provincia no encontrada por Id: " + id));
     }
 }

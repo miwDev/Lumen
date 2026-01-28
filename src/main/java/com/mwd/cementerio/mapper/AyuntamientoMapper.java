@@ -13,6 +13,7 @@ import org.mapstruct.*;
 public interface AyuntamientoMapper {
 
     @Mapping(source = "localidad.nombre", target = "localidadNombre")
+    @Mapping(source = "localidad.id", target = "localidadId")
     @Mapping(source = "role.name", target = "roleName")
     AyuntamientoResponseDTO toResponseDTO(Ayuntamiento ayuntamiento);
 

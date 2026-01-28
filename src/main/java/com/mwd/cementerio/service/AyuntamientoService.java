@@ -2,6 +2,7 @@ package com.mwd.cementerio.service;
 
 import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoRequestDTO;
 import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoResponseDTO;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -9,6 +10,11 @@ import java.util.List;
  * The interface Ayuntamiento service.
  */
 public interface AyuntamientoService {
+
+    boolean existsByEmail(String email);
+
+    List<AyuntamientoResponseDTO> findAll();
+
     /**
      * Find by id ayuntamiento response dto.
      *
@@ -24,7 +30,7 @@ public interface AyuntamientoService {
      * @param nombre the nombre
      * @return the ayuntamiento response dto
      */
-    AyuntamientoResponseDTO findByNombre(String nombre);
+    List<AyuntamientoResponseDTO> findByNombre(String nombre);
 
     /**
      * Find by nombre localidad list.
@@ -65,7 +71,7 @@ public interface AyuntamientoService {
      * @return the ayuntamiento response dto
      */
 //@Post (Auth Controller) para gestionar JWT
-    AyuntamientoResponseDTO registerAyuntamiento(AyuntamientoRequestDTO aytoRequest);
+    AyuntamientoResponseDTO registerAyuntamiento(AyuntamientoRequestDTO aytoRequest, MultipartFile foto);
 
     /**
      * Update ayuntamiento response dto.
@@ -75,7 +81,7 @@ public interface AyuntamientoService {
      * @return the ayuntamiento response dto
      */
 //@Put
-    AyuntamientoResponseDTO update(Long id, AyuntamientoRequestDTO aytoDTO);
+    AyuntamientoResponseDTO update(Long id, AyuntamientoRequestDTO aytoDTO, MultipartFile foto);
 
     /**
      * Delete.

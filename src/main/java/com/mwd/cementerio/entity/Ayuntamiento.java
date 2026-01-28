@@ -35,6 +35,11 @@ public class Ayuntamiento extends User {
     @NotBlank
     private String direccion;
 
+    @Column(nullable = false)
+    @NotBlank
+    //@Pattern con la sintax de la foto AAAAA.jpg/png...etc #TODO
+    private String foto;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "localidad_id")
     private Localidad localidad;

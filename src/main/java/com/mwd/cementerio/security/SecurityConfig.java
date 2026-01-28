@@ -33,6 +33,10 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/auth/**").permitAll()
+
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/ayuntamientos/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/parcelas/**").permitAll()
+
                         .requestMatchers("/api/ayuntamientos/**").permitAll()
                         .requestMatchers("/api/cementerios/**").permitAll()
                         .requestMatchers("/api/zonas/**").permitAll()
@@ -42,7 +46,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/localidades/**").permitAll()
                         .requestMatchers("/api/provincias/**").permitAll()
                         .requestMatchers("/api/parcelas/**").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/parcelas/**").permitAll()
+
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

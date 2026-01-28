@@ -12,13 +12,17 @@ import java.util.Optional;
  */
 @Repository
 public interface AyuntamientoRepository extends JpaRepository<Ayuntamiento, Long> {
+
+
+    boolean existsByEmail(String email);
+
     /**
      * Find by nombre optional.
      *
      * @param nombre the nombre
      * @return the optional
      */
-    Optional<Ayuntamiento> findByNombre(String nombre);
+    List<Ayuntamiento> findByNombreContainingIgnoreCase(String nombre);
 
     /**
      * Find by localidad nombre list.

@@ -5,19 +5,28 @@ import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoResponseDTO;
 import com.mwd.cementerio.service.AyuntamientoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 @RestController
-@RequestMapping(value = "/api/ayuntamientos",
-        produces = "application/json")
+@RequestMapping(value = "/api/ayuntamientos")
 @RequiredArgsConstructor
 public class AyuntamientosController {
 
     private final AyuntamientoService ayuntamientoService;
     //GET
+
+
+    @GetMapping("")
+    public ResponseEntity<List<AyuntamientoResponseDTO>> findAll() {
+        List<AyuntamientoResponseDTO> aytoResponse = ayuntamientoService.findAll();
+        return ResponseEntity.ok(aytoResponse);
+    }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<AyuntamientoResponseDTO> findById(@PathVariable Long id) {
@@ -26,8 +35,8 @@ public class AyuntamientosController {
     }
 
     @GetMapping("/nombre/{nombre}")
-    public ResponseEntity<AyuntamientoResponseDTO> findByNombre(@PathVariable String nombre) {
-        AyuntamientoResponseDTO aytoResponse = ayuntamientoService.findByNombre(nombre);
+    public ResponseEntity<List<AyuntamientoResponseDTO>> findByNombre(@PathVariable String nombre) {
+        List<AyuntamientoResponseDTO> aytoResponse = ayuntamientoService.findByNombre(nombre);
         return ResponseEntity.ok(aytoResponse);
     }
 
@@ -55,14 +64,24 @@ public class AyuntamientosController {
         return ResponseEntity.ok(aytosResponse);
     }
 
+    @GetMapping("/exists-email")
+    public ResponseEntity<Boolean> checkEmail(@RequestParam String email) {
+        return ResponseEntity.ok(ayuntamientoService.existsByEmail(email));
+    }
+
+
     //POST
     //@PostMapping => AuthController
 
     //PUT
-    @PutMapping("/{id}")
-    public ResponseEntity<AyuntamientoResponseDTO> update(@PathVariable Long id, @Valid @RequestBody AyuntamientoRequestDTO aytoRequestDTO) {
-        AyuntamientoResponseDTO updatedAyuntamiento = ayuntamientoService.update(id, aytoRequestDTO);
-        return ResponseEntity.ok(updatedAyuntamiento); // 200 updated
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AyuntamientoResponseDTO> update(
+            @PathVariable Long id,
+            @Valid @RequestPart("ayuntamiento") AyuntamientoRequestDTO aytoRequestDTO,
+            @RequestPart(value = "foto", required = false) MultipartFile foto) {
+
+        AyuntamientoResponseDTO updatedAyuntamiento = ayuntamientoService.update(id, aytoRequestDTO, foto);
+        return ResponseEntity.ok(updatedAyuntamiento);
     }
 
     // DELETE

@@ -14,11 +14,13 @@ import com.mwd.cementerio.service.ClienteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RequiredArgsConstructor
 @RestController
@@ -53,10 +55,12 @@ public class AuthController {
         ));
     }
 
-    @PostMapping("/register/ayuntamiento")
-    public ResponseEntity<AyuntamientoResponseDTO> registerAyto(@RequestBody @Valid AyuntamientoRequestDTO aytoDTO) {
-        AyuntamientoResponseDTO ayuntamientoResponse = ayuntamientoService.registerAyuntamiento(aytoDTO);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ayuntamientoResponse);
+    @PostMapping(value = "/register/ayuntamiento", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AyuntamientoResponseDTO> registerAyuntamiento(
+            @Valid @RequestPart("ayuntamiento") AyuntamientoRequestDTO registerRequest,
+            @RequestPart(value = "foto", required = false) MultipartFile foto) {
+
+        return ResponseEntity.ok(ayuntamientoService.registerAyuntamiento(registerRequest, foto));
     }
 
     @PostMapping("/register/cliente")

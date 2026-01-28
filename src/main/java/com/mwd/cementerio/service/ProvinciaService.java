@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface ProvinciaService {
     public List<ProvinciaResponse> findAllProvincias();
+
+    public ProvinciaResponse findByLocalidadId(Long id);
 }
