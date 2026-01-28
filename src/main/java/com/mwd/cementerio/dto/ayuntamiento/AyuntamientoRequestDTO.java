@@ -1,6 +1,7 @@
 package com.mwd.cementerio.dto.ayuntamiento;
 
 import com.mwd.cementerio.dto.user.UserRequestDTO;
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -25,4 +26,6 @@ public class AyuntamientoRequestDTO extends UserRequestDTO {
 
     @NotNull
     private Long localidadId;
+
+    private String foto;
 }

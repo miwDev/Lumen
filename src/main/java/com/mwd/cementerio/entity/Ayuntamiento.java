@@ -17,7 +17,7 @@ import java.util.List;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Ayuntamiento extends User{
+public class Ayuntamiento extends User {
 
     @Column(nullable = false)
     @NotBlank
@@ -31,15 +31,20 @@ public class Ayuntamiento extends User{
     )
     private String telefono;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     @NotBlank
     private String direccion;
+
+    @Column(nullable = false)
+    @NotBlank
+    //@Pattern con la sintax de la foto AAAAA.jpg/png...etc #TODO
+    private String foto;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "localidad_id")
     private Localidad localidad;
 
     @Builder.Default
-    @OneToMany(mappedBy = "ayuntamiento", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "ayuntamiento", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Cementerio> cementerios = new ArrayList<>();
 }

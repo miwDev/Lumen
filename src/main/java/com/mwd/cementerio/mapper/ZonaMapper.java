@@ -6,6 +6,7 @@ import com.mwd.cementerio.entity.Zona;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ZonaMapper {
@@ -25,9 +26,14 @@ public interface ZonaMapper {
      * @param requestDTO the request dto
      * @return the zona
      */
-    @Mapping(target = "id", ignore = true) // El ID lo genera la DB
-    @Mapping(target = "parcelas", ignore = true) // La lista empieza vacía y se hace el set en el servicio
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "parcelas", ignore = true)
     @Mapping(source = "cementerioId", target = "cementerio.id")
-// convierte el id en un objeto vacio cementerio con esa id
     Zona toEntity(ZonaRequestDTO requestDTO);
+
+    // Añade los ignores en updateZonaFromDTO
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "parcelas", ignore = true)
+    @Mapping(target = "cementerio", ignore = true)
+    void updateZonaFromDTO(ZonaRequestDTO dto, @MappingTarget Zona entity);
 }

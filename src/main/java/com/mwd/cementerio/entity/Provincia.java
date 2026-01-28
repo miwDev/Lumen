@@ -1,5 +1,6 @@
 package com.mwd.cementerio.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
@@ -22,6 +23,8 @@ public class Provincia {
     @NotBlank
     private String nombre;
 
+    @Builder.Default
+    @JsonIgnore
     @OneToMany(mappedBy = "provincia", fetch = FetchType.LAZY)
     private List<Localidad> localidades = new ArrayList<>();
 }

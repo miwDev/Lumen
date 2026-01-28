@@ -19,6 +19,5 @@ public class UserRequestDTO {
     @Email(message = "Formato de email inválido")
     private String email;
 
-    @NotBlank(message = "La contraseña es obligatoria")
     private String password;
 }

@@ -44,6 +44,7 @@ public class Facturacion {
     @OneToOne(mappedBy = "factura")
     private Pago pago;
 
-    @OneToMany(mappedBy = "factura", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
+    @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ServicioRealizado> serviciosRealizados = new ArrayList<>();
 }

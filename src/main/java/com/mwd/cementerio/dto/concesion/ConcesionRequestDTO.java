@@ -19,22 +19,21 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class ConcesionRequestDTO {
 
-    @Column(nullable = false)
     @NotNull
     @PastOrPresent
     private LocalDate fechaCompra;
 
-    @Column(nullable = false)
     //@FutureThanCompra #TODO
     private LocalDate fechaCaducidad;
 
-    @Column(nullable = false)
     @PositiveOrZero
     @DecimalMin("0.0")
     private BigDecimal precio;
 
-    @Column(nullable = false)
     @NotNull
     private boolean vencido;
+
+
+    private Long clienteId;
 
 }

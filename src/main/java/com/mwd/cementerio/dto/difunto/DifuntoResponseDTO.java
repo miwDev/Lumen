@@ -14,6 +14,7 @@ public class DifuntoResponseDTO {
     private String nombre;
     private String apellidos;
     private String mensaje;
+    private String foto;
     private int nacimientoYear;
     private int defuncionYear;
     private Long parcelaId;

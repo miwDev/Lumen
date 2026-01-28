@@ -11,8 +11,10 @@ import java.util.Optional;
 public interface LocalidadRepository extends JpaRepository<Localidad, Long> {
 
     // Para buscar una localidad concreta
-    Optional<Localidad> findByNombre(String nombre);
+    List<Localidad> findByNombreContainingIgnoreCase(String nombre);
 
     // Para obtener todas las localidades de una provincia concreta
     List<Localidad> findByProvincia_Id(Long provinciaId);
+
+    List<Localidad> findByProvincia_IdOrderByNombreAsc(Long provinciaId);
 }

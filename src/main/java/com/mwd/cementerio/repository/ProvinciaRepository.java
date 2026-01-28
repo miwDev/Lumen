@@ -10,5 +10,7 @@ import java.util.Optional;
 public interface ProvinciaRepository extends JpaRepository<Provincia, Long> {
 
     // Para buscar provincias por nombre (ej: "Jaén", "Madrid")
-    Optional<Provincia> findByNombre(String nombre);
+    Optional<Provincia> findByNombreContainingIgnoreCase(String nombre);
+
+    Optional<Provincia> findByLocalidades_Id(Long id);
 }

@@ -24,6 +24,8 @@ public class CementerioRequestDTO {
     @NotBlank
     private String direccion;
 
+    private String mapaUrl;
+
     @NotNull(message = "El cementerio debe pertenecer a un ayuntamiento")
     private Long ayuntamientoId;
 

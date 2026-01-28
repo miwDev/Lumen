@@ -1,5 +1,6 @@
 package com.mwd.cementerio.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.Entity;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
@@ -18,6 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 public class Localidad {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
@@ -26,8 +28,10 @@ public class Localidad {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provincia_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Provincia provincia;
 
+    @Builder.Default
     @OneToMany(mappedBy = "localidad", fetch = FetchType.LAZY)
     private List<Ayuntamiento> ayuntamientos = new ArrayList<>();
 }

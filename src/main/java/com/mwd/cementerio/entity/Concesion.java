@@ -47,6 +47,7 @@ public class Concesion {
     @OneToOne(mappedBy = "concesion")
     private Pago pago;
 
-    @OneToMany(mappedBy = "concesion", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
+    @OneToMany(mappedBy = "concesion", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Parcela> parcelas = new ArrayList<>();
 }

@@ -16,8 +16,9 @@ import java.time.LocalDate;
 public class ConcesionResponseDTO {
     private long id;
     private LocalDate fechaCompra;
-    private Local fechaCaducidad;
+    private LocalDate fechaCaducidad;
     private BigDecimal precio;
     private boolean vencido;
     private Long pagoId;
+    private Long clienteId;
 }
