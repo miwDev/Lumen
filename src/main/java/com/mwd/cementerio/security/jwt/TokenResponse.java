@@ -4,7 +4,7 @@ import lombok.*;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
+@AllArgsConstructor
 public class TokenResponse {
     private final String token;
 }

@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @RequestMapping(value = "/api/ayuntamientos",
         produces = "application/json")
-@CrossOrigin(origins = "http://localhost:4200")
 @RequiredArgsConstructor
 public class AyuntamientosController {
 

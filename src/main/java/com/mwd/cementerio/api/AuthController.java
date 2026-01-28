@@ -1,5 +1,6 @@
 package com.mwd.cementerio.api;
 
+import com.mwd.cementerio.dto.authResponse.AuthResponse;
 import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoRequestDTO;
 import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoResponseDTO;
 import com.mwd.cementerio.dto.cliente.ClienteRequestDTO;
@@ -17,13 +18,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RequiredArgsConstructor
 @RestController
+@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/auth")
 public class AuthController {
 
@@ -34,7 +33,7 @@ public class AuthController {
     private final JwtService jwtService;
 
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@RequestBody @Valid LoginRequest loginRequest) {
+    public ResponseEntity<AuthResponse> login(@RequestBody @Valid LoginRequest loginRequest) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginRequest.getUsername(),
@@ -43,9 +42,15 @@ public class AuthController {
         );
 
         User user = (User) authentication.getPrincipal();
+        String role = "ROLE_" + user.getRole().getName();
         String token = jwtService.generateToken(user);
 
-        return ResponseEntity.ok(new TokenResponse(token));
+        return ResponseEntity.ok(new AuthResponse(
+                token,
+                user.getUsername(),
+                role,
+                user.getId()
+        ));
     }
 
     @PostMapping("/register/ayuntamiento")
