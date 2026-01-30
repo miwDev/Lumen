@@ -15,7 +15,8 @@ public class CementerioResponseDTO {
     private String telefono;
     private String direccion;
     private String localidadNombre;
+    private String localidadId;
     private String mapaUrl;
-    private Long ayuntamientoId;
     private String ayuntamientoNombre;
+    private Long ayuntamientoId;
 }

@@ -14,6 +14,7 @@ public interface CementerioMapper {
     @Mapping(source = "ayuntamiento.id", target = "ayuntamientoId")
     @Mapping(source = "ayuntamiento.nombre", target = "ayuntamientoNombre")
     @Mapping(source = "ayuntamiento.localidad.nombre", target = "localidadNombre")
+    @Mapping(source = "ayuntamiento.localidad.id", target = "localidadId")
     CementerioResponseDTO toResponseDTO(Cementerio cementerio);
 
     @Mapping(target = "id", ignore = true)

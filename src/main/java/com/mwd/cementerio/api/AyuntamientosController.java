@@ -5,6 +5,8 @@ import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoResponseDTO;
 import com.mwd.cementerio.service.AyuntamientoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +24,11 @@ public class AyuntamientosController {
 
 
     @GetMapping("")
-    public ResponseEntity<List<AyuntamientoResponseDTO>> findAll() {
-        List<AyuntamientoResponseDTO> aytoResponse = ayuntamientoService.findAll();
+    public ResponseEntity<Page<AyuntamientoResponseDTO>> findAyuntamientos(
+            @RequestParam(required = false) String search,
+            Pageable pageable
+    ) {
+        Page<AyuntamientoResponseDTO> aytoResponse = ayuntamientoService.findPaginated(search, pageable);
         return ResponseEntity.ok(aytoResponse);
     }
 

@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/assets/**").permitAll()
 
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/ayuntamientos/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/parcelas/**").permitAll()

@@ -13,7 +13,10 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,6 +31,8 @@ public class CementerioServiceImpl implements CementerioService {
     private final CementerioRepository cementerioRepository;
     private final CementerioMapper cementerioMapper;
 
+    private final StorageService storageService;
+
     // @GET
 
     @Override
@@ -38,6 +43,15 @@ public class CementerioServiceImpl implements CementerioService {
     @Override
     public boolean existsInAyuntamiento(String nombre, Long id) {
         return cementerioRepository.existsByNombreAndAyuntamiento_Id(nombre, id);
+    }
+
+    @Override
+    public Page<CementerioResponseDTO> findAllPaginated(String search, Pageable pageable) {
+        Page<Cementerio> cementeriosPaged = (search != null && !search.isBlank())
+                ? cementerioRepository.findByNombreContainingIgnoreCase(search, pageable)
+                : cementerioRepository.findAll(pageable);
+
+        return cementeriosPaged.map(cementerioMapper::toResponseDTO);
     }
 
     @Override
@@ -84,7 +98,7 @@ public class CementerioServiceImpl implements CementerioService {
 
     // @POST
     @Transactional
-    public CementerioResponseDTO create(CementerioRequestDTO cementerioRequestDTO) {
+    public CementerioResponseDTO create(CementerioRequestDTO cementerioRequestDTO, MultipartFile mapaUrl) {
         if (this.existsInAyuntamiento(cementerioRequestDTO.getNombre(), cementerioRequestDTO.getAyuntamientoId())) {
             throw new IllegalArgumentException("Cementerio ya existente para este Ayuntamiento");
         } else {
@@ -95,6 +109,12 @@ public class CementerioServiceImpl implements CementerioService {
 
             cementerioEnt.setAyuntamiento(ayto);
 
+            if (mapaUrl != null && !mapaUrl.isEmpty()) {
+                String rutaMapa = storageService.store(mapaUrl, "cemeteries");
+                cementerioEnt.setMapaUrl(rutaMapa);
+            }
+
+
             return cementerioMapper.toResponseDTO(cementerioRepository.save(cementerioEnt));
         }
     }
@@ -102,7 +122,7 @@ public class CementerioServiceImpl implements CementerioService {
     // @PUT
     @Override
     @Transactional
-    public CementerioResponseDTO update(Long id, CementerioRequestDTO dto) {
+    public CementerioResponseDTO update(Long id, CementerioRequestDTO dto, MultipartFile mapaUrl) {
         Cementerio cementerio = cementerioRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Cementerio no encontrado: " + id));
 
@@ -114,6 +134,16 @@ public class CementerioServiceImpl implements CementerioService {
             cementerio.setAyuntamiento(ayto);
         }
 
+        if (mapaUrl != null && !mapaUrl.isEmpty()) {
+
+            if (cementerio.getMapaUrl() != null) {
+                storageService.deleteFile(cementerio.getMapaUrl());
+            }
+
+            String rutaMapa = storageService.store(mapaUrl, "cemeteries");
+            cementerio.setMapaUrl(rutaMapa);
+        }
+
         return cementerioMapper.toResponseDTO(cementerioRepository.save(cementerio));
     }
 
@@ -122,7 +152,10 @@ public class CementerioServiceImpl implements CementerioService {
         if (!this.existsById(id)) {
             throw new IllegalArgumentException("Cementerio inexistente para la id: " + id);
         } else {
-            cementerioRepository.deleteById(id);
+            Cementerio cementerioEnt = cementerioRepository.findById(id)
+                    .orElseThrow(() -> new EntityNotFoundException("Cementerio no encontrado por Id: " + id));
+            storageService.deleteFile(cementerioEnt.getMapaUrl());
+            cementerioRepository.delete(cementerioEnt);
         }
     }
 
