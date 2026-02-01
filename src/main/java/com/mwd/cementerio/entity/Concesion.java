@@ -40,8 +40,12 @@ public class Concesion {
     @NotNull
     private boolean vencido;
 
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private EstadoConcesion estado = EstadoConcesion.PENDIENTE_PAGO;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cliente_id")
+    @JoinColumn(name = "cliente_id", nullable = true)
     private Cliente cliente;
 
     @OneToOne(mappedBy = "concesion")

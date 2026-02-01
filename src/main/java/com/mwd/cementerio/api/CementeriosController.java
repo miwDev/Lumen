@@ -1,19 +1,18 @@
 package com.mwd.cementerio.api;
 
-import com.mwd.cementerio.dto.ayuntamiento.AyuntamientoResponseDTO;
 import com.mwd.cementerio.dto.cementerio.CementerioRequestDTO;
 import com.mwd.cementerio.dto.cementerio.CementerioResponseDTO;
 import com.mwd.cementerio.service.CementerioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.net.URI;
 import java.util.List;
@@ -34,6 +33,13 @@ public class CementeriosController {
     ) {
         Page<CementerioResponseDTO> cemResponse = cementerioService.findAllPaginated(search, pageable);
         return ResponseEntity.ok(cemResponse);
+    }
+
+
+    @GetMapping("/all")
+    public ResponseEntity<List<CementerioResponseDTO>> findAll() {
+        List<CementerioResponseDTO> cementeriosResponse = cementerioService.getAll();
+        return ResponseEntity.ok(cementeriosResponse);
     }
 
     @GetMapping("/{id}")
@@ -97,12 +103,10 @@ public class CementeriosController {
 
     //DELETE
 
-    //DELETE
-
-    @DeleteMapping("/{id}")
+    @DeleteMapping("")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         cementerioService.delete(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build(); // 204 no Content
     }
 
 

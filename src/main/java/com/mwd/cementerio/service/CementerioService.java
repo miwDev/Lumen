@@ -16,6 +16,8 @@ public interface CementerioService {
 
     Page<CementerioResponseDTO> findAllPaginated(String search, Pageable pageable);
 
+    List<CementerioResponseDTO> getAll();
+
     List<CementerioResponseDTO> getByAyuntamientoId(Long id);
 
     CementerioResponseDTO getById(Long id);

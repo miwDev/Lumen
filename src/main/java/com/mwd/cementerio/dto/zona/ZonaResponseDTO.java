@@ -14,5 +14,6 @@ public class ZonaResponseDTO {
     private Long id;
     private String nombre;
     private TipoZona tipo;
+    private Double precioUnitario;
     private Long cementerioId;
 }

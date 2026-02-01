@@ -21,6 +21,14 @@ public class Pago {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
+    private String referencia;
+
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private PaymentStatus estado = PaymentStatus.PENDIENTE;
+
+
     @Column(nullable = false)
     @PositiveOrZero
     @DecimalMin("0.0")

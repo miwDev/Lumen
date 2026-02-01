@@ -55,6 +55,13 @@ public class CementerioServiceImpl implements CementerioService {
     }
 
     @Override
+    public List<CementerioResponseDTO> getAll() {
+        return cementerioRepository.findAll().stream()
+                .map(cementerioMapper::toResponseDTO)
+                .toList();
+    }
+
+    @Override
     public List<CementerioResponseDTO> getByAyuntamientoId(Long id) {
         return cementerioRepository.findByAyuntamiento_Id(id).stream()
                 .map(cementerioMapper::toResponseDTO)
