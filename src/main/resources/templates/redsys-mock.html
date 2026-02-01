@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Pasarela de Pago Segura (MOCK)</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 350px; }
+        h2 { color: #0056b3; margin-top: 0; }
+        .amount { font-size: 2.5em; color: #333; margin: 20px 0; font-weight: bold; }
+        .info { color: #666; margin-bottom: 30px; font-size: 0.9em; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 5px; font-size: 1rem; cursor: pointer; margin-bottom: 10px; font-weight: bold; transition: transform 0.1s; }
+        button:active { transform: scale(0.98); }
+        .btn-ok { background: #28a745; color: white; }
+        .btn-ko { background: #dc3545; color: white; }
+        .logo { font-size: 1.2rem; font-weight: bold; color: #444; margin-bottom: 20px; display: block; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <span class="logo">Redsys Mock Bank</span>
+    <h2>Confirmar Pago</h2>
+    <p>Estás pagando en <strong>Cementerio App</strong></p>
+
+    <div class="amount" th:text="${amount} + ' €'"></div>
+
+    <div class="info">
+        Ref: <span th:text="${orderId}" style="font-family: monospace;"></span>
+    </div>
+
+    <form action="/mock-redsys/result" method="post">
+        <input type="hidden" name="orderId" th:value="${orderId}"/>
+
+        <button type="submit" name="responseCode" value="0000" class="btn-ok">
+            Autorizar Pago
+        </button>
+
+        <button type="submit" name="responseCode" value="9999" class="btn-ko">
+            Rechazar Operación
+        </button>
+    </form>
+</div>
+</body>
+</html>

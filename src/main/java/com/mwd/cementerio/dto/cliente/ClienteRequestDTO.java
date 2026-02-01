@@ -40,4 +40,8 @@ public class ClienteRequestDTO extends UserRequestDTO {
             message = "Número de teléfono inválido"
     )
     private String telefono;
+
+    @Column(nullable = false, unique = true)
+    //@validaDni #TODO
+    private String dni;
 }
