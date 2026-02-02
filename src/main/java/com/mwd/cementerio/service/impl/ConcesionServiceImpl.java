@@ -11,6 +11,8 @@ import com.mwd.cementerio.service.ConcesionService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,6 +24,12 @@ public class ConcesionServiceImpl implements ConcesionService {
     private final ConcesionRepository concesionRepository;
     private final ClienteRepository clienteRepository;
     private final ConcesionMapper concesionMapper;
+
+    @Override
+    public Page<ConcesionResponseDTO> findAllPaginated(Long aytoId, Pageable pageable) {
+        Page<Concesion> concesionesPaged = concesionRepository.findAllByAyuntamientoId(aytoId, pageable);
+        return concesionesPaged.map(concesionMapper::toResponseDTO);
+    }
 
     @Override
     public ConcesionResponseDTO getById(Long id) {

@@ -50,11 +50,9 @@ public class Parcela {
     @JoinColumn(name = "zona_id", nullable = false)
     private Zona zona;
 
-    @Builder.Default
-    @OneToMany(mappedBy = "parcela", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "parcela", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Difunto> difuntos = new ArrayList<>();
 
-    @Builder.Default
-    @OneToMany(mappedBy = "parcela", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "parcela", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<ServicioRealizado> serviciosRealizados = new ArrayList<>();
 }

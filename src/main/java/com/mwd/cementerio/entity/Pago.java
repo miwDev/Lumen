@@ -54,7 +54,7 @@ public class Pago {
     @JoinColumn(name = "concesion_id")
     private Concesion concesion;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "factura_id")
     private Facturacion factura;
 }

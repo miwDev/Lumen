@@ -41,6 +41,6 @@ public class RedsysMockController {
             e.printStackTrace();
         }
 
-        return "redirect:http://localhost:4200/resultado-pago?orderId=" + orderId;
+        return "redirect:http://localhost:4200/concesion/resultado-pago?orderId=" + orderId;
     }
 }

@@ -30,6 +30,7 @@ public class ContratacionServiceImpl implements ContratacionService {
 
 
     @Override
+    @Transactional
     public Map<String, String> procesarContratacion(ContratacionRequestDTO request) {
 
 

@@ -26,7 +26,7 @@ public class Ayuntamiento extends User {
     @Column(nullable = false)
     @NotBlank
     @Pattern(
-            regexp = "^(\\+34|0034|34)?[67]\\d{8}$",
+            regexp = "^(\\+34|0034|34)?[6789]\\d{8}$",
             message = "Número de teléfono inválido"
     )
     private String telefono;

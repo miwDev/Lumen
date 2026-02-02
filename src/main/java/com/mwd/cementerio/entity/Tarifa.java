@@ -30,6 +30,9 @@ public class Tarifa {
     @JoinColumn(name = "servicio_id", nullable = false)
     private Servicio servicio;
 
+    
+    private Integer anio;
+
     @Column(nullable = false)
     @PositiveOrZero
     @DecimalMin("0.0")

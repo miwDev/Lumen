@@ -1,7 +1,9 @@
 package com.mwd.cementerio.service.impl;
 
+import com.mwd.cementerio.dto.cementerio.CementerioResponseDTO;
 import com.mwd.cementerio.dto.cliente.ClienteRequestDTO;
 import com.mwd.cementerio.dto.cliente.ClienteResponseDTO;
+import com.mwd.cementerio.entity.Cementerio;
 import com.mwd.cementerio.entity.Cliente;
 import com.mwd.cementerio.entity.Role;
 import com.mwd.cementerio.mapper.ClienteMapper;
@@ -12,8 +14,12 @@ import com.mwd.cementerio.service.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +30,31 @@ public class ClienteServiceImpl implements ClienteService {
     private final UserService userService;
     private final RoleService roleService;
     private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return clienteRepository.existsByEmail(email);
+    }
+
+    @Override
+    public Page<ClienteResponseDTO> findPaginated(String search, Pageable pageable) {
+        Page<Cliente> clientesPaged;
+
+        if (search != null && !search.isBlank()) {
+            clientesPaged = clienteRepository.searchByFullName(search, pageable);
+        } else {
+            clientesPaged = clienteRepository.findAll(pageable);
+        }
+
+        return clientesPaged.map(clienteMapper::toResponseDTO);
+    }
+
+    @Override
+    public List<ClienteResponseDTO> findAll() {
+        return clienteRepository.findAll().stream()
+                .map(clienteMapper::toResponseDTO)
+                .toList();
+    }
 
     @Override
     public ClienteResponseDTO getById(Long id) {

@@ -47,6 +47,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/localidades/**").permitAll()
                         .requestMatchers("/api/provincias/**").permitAll()
                         .requestMatchers("/api/parcelas/**").permitAll()
+                        .requestMatchers("/api/contratacion/**").permitAll()
+                        .requestMatchers("/api/pagos/**").permitAll()
+                        .requestMatchers("/mock-redsys/**").permitAll()
 
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session

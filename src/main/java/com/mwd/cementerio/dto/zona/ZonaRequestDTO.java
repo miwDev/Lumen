@@ -16,11 +16,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ZonaRequestDTO {
-    @Column(nullable = false)
     @NotBlank
     private String nombre;
 
-    @Column(nullable = false)
     @NotNull
     @Enumerated(EnumType.STRING)
     //@ValidateEnum #TODO

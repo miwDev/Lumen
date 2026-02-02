@@ -48,10 +48,9 @@ public class Concesion {
     @JoinColumn(name = "cliente_id", nullable = true)
     private Cliente cliente;
 
-    @OneToOne(mappedBy = "concesion")
+    @OneToOne(mappedBy = "concesion", cascade = CascadeType.ALL, orphanRemoval = true)
     private Pago pago;
 
-    @Builder.Default
-    @OneToMany(mappedBy = "concesion", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "concesion", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Parcela> parcelas = new ArrayList<>();
 }

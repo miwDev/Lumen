@@ -18,7 +18,7 @@ public class AyuntamientoRequestDTO extends UserRequestDTO {
     private String nombre;
 
     @NotBlank
-    @Pattern(regexp = "^(\\+34|0034|34)?[67]\\d{8}$")
+    @Pattern(regexp = "^(\\+34|0034|34)?[6789]\\d{8}$")
     private String telefono;
 
     @NotBlank
