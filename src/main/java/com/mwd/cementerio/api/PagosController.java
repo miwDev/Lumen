@@ -2,6 +2,7 @@ package com.mwd.cementerio.api;
 
 import com.mwd.cementerio.entity.*;
 import com.mwd.cementerio.repository.ConcesionRepository;
+import com.mwd.cementerio.repository.FacturacionRepository;
 import com.mwd.cementerio.repository.PagoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +17,8 @@ public class PagosController {
 
     private final PagoRepository pagoRepo;
     private final ConcesionRepository concesionRepo;
+    private final FacturacionRepository facturacionRepository;
 
-    @PostMapping("/callback")
     public ResponseEntity<Void> callback(@RequestBody Map<String, String> body) {
         String referencia = body.get("orderId");
         String responseCode = body.get("responseCode");
@@ -37,8 +38,15 @@ public class PagosController {
                 c.setEstado(EstadoConcesion.ACTIVA);
                 concesionRepo.save(c);
             }
+
         } else {
             pago.setEstado(PaymentStatus.FALLIDO);
+
+            if (pago.getFactura() != null) {
+                Facturacion f = pago.getFactura();
+                f.setPagada(false);
+                facturacionRepository.save(f);
+            }
         }
 
         pagoRepo.save(pago);

@@ -21,6 +21,8 @@ public interface ZonaService {
 
     List<ZonaResponseDTO> getZonaByNombreDifunto(String nombre, String Apellidos);
 
+    ZonaResponseDTO getZonaByConcesionId(Long id);
+
     ZonaResponseDTO create(ZonaRequestDTO zonaRequestDTO);
 
     ZonaResponseDTO update(Long id, ZonaRequestDTO zonaRequestDTO);

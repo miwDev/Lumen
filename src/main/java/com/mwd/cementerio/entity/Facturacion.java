@@ -1,10 +1,10 @@
 package com.mwd.cementerio.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,29 +22,36 @@ public class Facturacion {
     private Long id;
 
     @Column(nullable = false)
-    @NotBlank
     private String nombre;
 
-    @NotBlank
+    @Column(nullable = false)
     private String apellido;
 
-
     @Column(nullable = false)
-    @NotBlank
-    @Pattern(
-            regexp = "^(\\+34|0034|34)?[67]\\d{8}$",
-            message = "Número de teléfono inválido"
-    )
-    private String telefono;
+    private String dni;
 
-    @Column(nullable = false, unique = true)
-    @NotBlank
     private String direccion;
 
-    @OneToOne(mappedBy = "factura")
-    private Pago pago;
+    // Datos de la Factura
+    @Column(nullable = false, unique = true)
+    private String numeroFactura;
+
+    @Column(nullable = false)
+    private LocalDateTime fechaEmision;
+
+    @Column(nullable = false)
+    private BigDecimal importe;
 
     @Builder.Default
-    @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<ServicioRealizado> serviciosRealizados = new ArrayList<>();
+    @Column(nullable = false)
+    private Boolean pagada = true;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cliente_id", nullable = true)
+    private Cliente cliente;
+
+    @OneToOne(mappedBy = "factura", cascade = CascadeType.ALL)
+    private Pago pago;
+
+
 }

@@ -24,6 +24,8 @@ public interface DifuntoService {
 
     List<DifuntoResponseDTO> findByParcelaId(Long id);
 
+    List<DifuntoResponseDTO> findByConcesionId(Long id);
+
     DifuntoResponseDTO create(DifuntoRequestDTO difuntoRequestDTO);
 
     DifuntoResponseDTO update(Long id, DifuntoRequestDTO difuntoRequestDTO);

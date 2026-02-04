@@ -2,12 +2,18 @@ package com.mwd.cementerio.service;
 
 import com.mwd.cementerio.dto.parcela.ParcelaRequestDTO;
 import com.mwd.cementerio.dto.parcela.ParcelaResponseDTO;
+import com.mwd.cementerio.dto.servicio.ServicioRequestDTO;
+import com.mwd.cementerio.dto.servicio.ServicioResponseDTO;
+
+import java.util.List;
 
 public interface ServicioService {
 
-    ParcelaResponseDTO create(ParcelaRequestDTO parcelaRequestDTO);
+    List<ServicioResponseDTO> findAll();
 
-    ParcelaResponseDTO update(Long id, ParcelaRequestDTO parcelaRequestDTO);
+    ServicioResponseDTO create(ServicioRequestDTO servicioRequestDTO);
+
+    ServicioResponseDTO update(Long id, ServicioRequestDTO servicioRequestDTO);
 
     void delete(Long id);
 }

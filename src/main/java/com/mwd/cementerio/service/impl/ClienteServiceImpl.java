@@ -70,6 +70,13 @@ public class ClienteServiceImpl implements ClienteService {
                 .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con DNI: " + dni));
     }
 
+    @Override
+    public ClienteResponseDTO getByConcesionId(Long id) {
+        return clienteRepository.findByConcesiones_Id(id)
+                .map(clienteMapper::toResponseDTO)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con concesion: " + id));
+    }
+
     public ClienteResponseDTO registerCliente(ClienteRequestDTO clienteRequest) {
         if (userService.existsByEmail(clienteRequest.getEmail())) {
             throw new IllegalArgumentException("Este email ya esta en uso");

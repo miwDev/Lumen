@@ -47,6 +47,12 @@ public class ClientesController {
         return ResponseEntity.ok(clienteService.getByDni(dni));
     }
 
+    @GetMapping("/concesion/{id}")
+    public ResponseEntity<ClienteResponseDTO> getByConcesion(@PathVariable Long id) {
+        return ResponseEntity.ok(clienteService.getByConcesionId(id));
+    }
+
+
     @GetMapping("/exists-email")
     public ResponseEntity<Boolean> checkEmail(@RequestParam String email) {
         return ResponseEntity.ok(clienteService.existsByEmail(email));

@@ -6,6 +6,7 @@ import com.mwd.cementerio.entity.ServicioRealizado;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ServicioRMapper {
@@ -21,4 +22,10 @@ public interface ServicioRMapper {
     @Mapping(source = "parcela.id", target = "parcelaId")
     @Mapping(source = "factura.id", target = "facturaId")
     SRealizadoResponseDTO toDTO(ServicioRealizado entity);
+
+    @Mapping(target = "servicio.id", source = "servicioId")
+    @Mapping(target = "parcela.id", source = "parcelaId")
+    @Mapping(target = "factura", ignore = true)
+    @Mapping(target = "id", ignore = true)
+    void updateEntity(SRealizadoRequestDTO dto, @MappingTarget ServicioRealizado entity);
 }

@@ -45,16 +45,11 @@ public class Pago {
     //@ValidateEnum #TODO
     private MetodoPago metodo;
 
-    @Column(name = "porcentaje_descuento")
-    @Min(0)
-    @Max(100)
-    private Integer porcentajeDescuento;
-
     @OneToOne
     @JoinColumn(name = "concesion_id")
     private Concesion concesion;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "factura_id")
     private Facturacion factura;
 }

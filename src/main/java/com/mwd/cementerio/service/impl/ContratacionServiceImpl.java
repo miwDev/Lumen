@@ -21,6 +21,7 @@ import java.util.Map;
 public class ContratacionServiceImpl implements ContratacionService {
 
     private final ClienteRepository clienteRepository;
+    private final FacturacionRepository facturacionRepository;
     private final ConcesionRepository concesionRepository;
     private final ParcelaRepository parcelaRepository;
     private final PagoRepository pagoRepository;
@@ -64,6 +65,23 @@ public class ContratacionServiceImpl implements ContratacionService {
 
         concesion = concesionRepository.save(concesion);
 
+        //Guardado y creado de factura
+
+        Facturacion factura = Facturacion.builder()
+                .nombre(cliente.getNombre())
+                .apellido(cliente.getApellidos())
+                .dni(cliente.getDni())
+                .direccion(cliente.getDireccion())
+                .fechaEmision(LocalDateTime.now())
+                .importe(request.getTotalCalculado())
+                .numeroFactura("FAC-" + System.currentTimeMillis())
+                .pagada(true)
+                .cliente(cliente)
+                .build();
+
+        // Guardamos la factura para tener su ID disponible
+        factura = facturacionRepository.save(factura);
+
 
         // GUARDADO DE PARCELAS
 
@@ -95,6 +113,7 @@ public class ContratacionServiceImpl implements ContratacionService {
                 .metodo(MetodoPago.TARJETA)
                 .estado(PaymentStatus.PENDIENTE)
                 .concesion(concesion)
+                .factura(factura)
                 .build();
 
         pagoRepository.save(pago);

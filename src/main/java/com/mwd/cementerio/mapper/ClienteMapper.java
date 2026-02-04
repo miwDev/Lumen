@@ -8,6 +8,7 @@ import org.mapstruct.*;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING, unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ClienteMapper {
 
+    @Mapping(target = "roleName", source = "role.name")
     ClienteResponseDTO toResponseDTO(Cliente cliente);
 
     @Mapping(target = "id", ignore = true)

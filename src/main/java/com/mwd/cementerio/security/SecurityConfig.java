@@ -39,6 +39,10 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/parcelas/**").permitAll()
 
                         .requestMatchers("/api/ayuntamientos/**").permitAll()
+                        .requestMatchers("/api/facturas/**").permitAll()
+                        .requestMatchers("/api/servicios/**").permitAll()
+                        .requestMatchers("/api/servicios-realizados/**").permitAll()
+                        .requestMatchers("/api/tarifas/**").permitAll()
                         .requestMatchers("/api/cementerios/**").permitAll()
                         .requestMatchers("/api/zonas/**").permitAll()
                         .requestMatchers("/api/clientes/**").permitAll()

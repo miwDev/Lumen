@@ -62,6 +62,12 @@ public class ZonasController {
         return ResponseEntity.ok(zonasResponseDTO);
     }
 
+    @GetMapping("/concesion/{id}")
+    public ResponseEntity<ZonaResponseDTO> findZonasByConcesionId(@PathVariable Long id) {
+        ZonaResponseDTO zonasResponseDTO = zonaService.getZonaByConcesionId(id);
+        return ResponseEntity.ok(zonasResponseDTO);
+    }
+
     /**
      * Buscar difunto response entity.
      *

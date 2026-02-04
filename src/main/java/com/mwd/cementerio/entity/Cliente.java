@@ -57,7 +57,6 @@ public class Cliente extends User {
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Concesion> concesiones = new ArrayList<>();
 
-    // Método helper para mantener la consistencia bidireccional
     public void addConcesion(Concesion concesion) {
         this.concesiones.add(concesion);
         concesion.setCliente(this);

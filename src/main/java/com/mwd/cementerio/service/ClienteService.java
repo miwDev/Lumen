@@ -19,6 +19,8 @@ public interface ClienteService {
 
     ClienteResponseDTO getByDni(String dni);
 
+    ClienteResponseDTO getByConcesionId(Long id);
+
     ClienteResponseDTO registerCliente(ClienteRequestDTO dto);
 
     ClienteResponseDTO update(Long id, ClienteRequestDTO dto);
