@@ -28,6 +28,8 @@ public interface DifuntoRepository extends JpaRepository<Difunto, Long> {
 
     List<Difunto> findByParcela_Id(Long id);
 
+    List<Difunto> findByParcela_Concesion_Id(Long id);
+
 
     @Query("SELECT MONTH(d.fechaEntierro), COUNT(d) " +
             "FROM Difunto d " +

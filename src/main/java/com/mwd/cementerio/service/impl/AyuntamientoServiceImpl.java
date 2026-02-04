@@ -14,6 +14,8 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -37,6 +39,15 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
     @Override
     public boolean existsByEmail(String email) {
         return ayuntamientoRepository.existsByEmail(email);
+    }
+
+    @Override
+    public Page<AyuntamientoResponseDTO> findPaginated(String search, Pageable pageable) {
+        Page<Ayuntamiento> ayuntamientosPage = (search != null && !search.isBlank())
+                ? ayuntamientoRepository.findByNombreContainingIgnoreCase(search, pageable)
+                : ayuntamientoRepository.findAll(pageable);
+
+        return ayuntamientosPage.map(ayuntamientoMapper::toResponseDTO);
     }
 
     @Override
@@ -156,6 +167,9 @@ public class AyuntamientoServiceImpl implements AyuntamientoService {
         if (!ayuntamientoRepository.existsById(id)) {
             throw new EntityNotFoundException("Ayuntamiento no encontrado con id: " + id);
         }
-        ayuntamientoRepository.deleteById(id);
+        Ayuntamiento ayuntamientoDelete = ayuntamientoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Ayuntamiento no encontrado con id: " + id));
+        storageService.deleteFile(ayuntamientoDelete.getFoto());
+        ayuntamientoRepository.delete(ayuntamientoDelete);
     }
 }

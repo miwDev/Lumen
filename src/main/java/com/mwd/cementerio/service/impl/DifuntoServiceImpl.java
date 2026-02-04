@@ -80,6 +80,13 @@ public class DifuntoServiceImpl implements DifuntoService {
                 .toList();
     }
 
+    @Override
+    public List<DifuntoResponseDTO> findByConcesionId(Long id) {
+        return difuntoRepository.findByParcela_Concesion_Id(id).stream()
+                .map(difuntoMapper::toResponseDTO)
+                .toList();
+    }
+
     @Transactional
     @Override
     public DifuntoResponseDTO create(DifuntoRequestDTO difuntoRequestDTO) {

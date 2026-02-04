@@ -33,11 +33,16 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/assets/**").permitAll()
 
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/ayuntamientos/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/parcelas/**").permitAll()
 
                         .requestMatchers("/api/ayuntamientos/**").permitAll()
+                        .requestMatchers("/api/facturas/**").permitAll()
+                        .requestMatchers("/api/servicios/**").permitAll()
+                        .requestMatchers("/api/servicios-realizados/**").permitAll()
+                        .requestMatchers("/api/tarifas/**").permitAll()
                         .requestMatchers("/api/cementerios/**").permitAll()
                         .requestMatchers("/api/zonas/**").permitAll()
                         .requestMatchers("/api/clientes/**").permitAll()
@@ -46,6 +51,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/localidades/**").permitAll()
                         .requestMatchers("/api/provincias/**").permitAll()
                         .requestMatchers("/api/parcelas/**").permitAll()
+                        .requestMatchers("/api/contratacion/**").permitAll()
+                        .requestMatchers("/api/pagos/**").permitAll()
+                        .requestMatchers("/mock-redsys/**").permitAll()
 
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session

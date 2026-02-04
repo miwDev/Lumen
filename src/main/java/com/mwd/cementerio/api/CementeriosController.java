@@ -6,22 +6,41 @@ import com.mwd.cementerio.service.CementerioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping(value = "/api/cementerios",
-        produces = "application/json")
+@RequestMapping(value = "/api/cementerios")
 @CrossOrigin(origins = "http://localhost:4200")
 @RequiredArgsConstructor
 public class CementeriosController {
     private final CementerioService cementerioService;
 
     //GET
+
+    @GetMapping("")
+    public ResponseEntity<Page<CementerioResponseDTO>> findCementerios(
+            @RequestParam(required = false) String search,
+            Pageable pageable
+    ) {
+        Page<CementerioResponseDTO> cemResponse = cementerioService.findAllPaginated(search, pageable);
+        return ResponseEntity.ok(cemResponse);
+    }
+
+
+    @GetMapping("/all")
+    public ResponseEntity<List<CementerioResponseDTO>> findAll() {
+        List<CementerioResponseDTO> cementeriosResponse = cementerioService.getAll();
+        return ResponseEntity.ok(cementeriosResponse);
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<CementerioResponseDTO> findById(@PathVariable Long id) {
@@ -55,9 +74,10 @@ public class CementeriosController {
 
     //POST
 
-    @PostMapping
-    public ResponseEntity<CementerioResponseDTO> create(@Valid @RequestBody CementerioRequestDTO cementerioRequestDTO) {
-        CementerioResponseDTO cementerioCreated = cementerioService.create(cementerioRequestDTO);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CementerioResponseDTO> create(@RequestPart("cementerio") @Valid CementerioRequestDTO cementerioRequestDTO,
+                                                        @RequestPart(value = "mapaUrl", required = true) MultipartFile mapaUrl) {
+        CementerioResponseDTO cementerioCreated = cementerioService.create(cementerioRequestDTO, mapaUrl);
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
@@ -73,14 +93,17 @@ public class CementeriosController {
 
     //PUT
 
-    @PutMapping("/{id}")
-    public ResponseEntity<CementerioResponseDTO> update(@PathVariable Long id, @Valid @RequestBody CementerioRequestDTO cementerioRequestDTO) {
-        CementerioResponseDTO updatedCementerio = cementerioService.update(id, cementerioRequestDTO);
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CementerioResponseDTO> update(@PathVariable Long id,
+                                                        @RequestPart("cementerio") @Valid CementerioRequestDTO cementerioRequestDTO,
+                                                        @RequestPart(value = "mapaUrl", required = false) MultipartFile mapaUrl) {
+        CementerioResponseDTO updatedCementerio = cementerioService.update(id, cementerioRequestDTO, mapaUrl);
         return ResponseEntity.ok(updatedCementerio);
     }
 
     //DELETE
 
+    @DeleteMapping("")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         cementerioService.delete(id);
         return ResponseEntity.noContent().build(); // 204 no Content

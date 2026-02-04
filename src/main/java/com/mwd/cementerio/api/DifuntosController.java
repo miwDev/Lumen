@@ -68,6 +68,12 @@ public class DifuntosController {
         return ResponseEntity.ok(difuntosResponseDTO);
     }
 
+    @GetMapping("/concesion/{id}")
+    public ResponseEntity<List<DifuntoResponseDTO>> findByConcesionId(@PathVariable Long id) {
+        List<DifuntoResponseDTO> difuntosResponseDTO = difuntoService.findByConcesionId(id);
+        return ResponseEntity.ok(difuntosResponseDTO);
+    }
+
     @PostMapping
     public ResponseEntity<DifuntoResponseDTO> create(@Valid @RequestBody DifuntoRequestDTO difuntoRequestDTO) {
         DifuntoResponseDTO difuntoCreated = difuntoService.create(difuntoRequestDTO);

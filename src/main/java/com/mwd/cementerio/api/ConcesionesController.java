@@ -1,10 +1,13 @@
 package com.mwd.cementerio.api;
 
+import com.mwd.cementerio.dto.cementerio.CementerioResponseDTO;
 import com.mwd.cementerio.dto.concesion.ConcesionRequestDTO;
 import com.mwd.cementerio.dto.concesion.ConcesionResponseDTO;
 import com.mwd.cementerio.service.ConcesionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -19,6 +22,15 @@ import java.util.List;
 public class ConcesionesController {
 
     private final ConcesionService concesionService;
+
+    @GetMapping("/ayuntamiento/{aytoId}")
+    public ResponseEntity<Page<ConcesionResponseDTO>> findConcesiones(
+            @PathVariable Long aytoId,
+            Pageable pageable
+    ) {
+        Page<ConcesionResponseDTO> concesionResponse = concesionService.findAllPaginated(aytoId, pageable);
+        return ResponseEntity.ok(concesionResponse);
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<ConcesionResponseDTO> getById(@PathVariable Long id) {

@@ -63,6 +63,13 @@ public class ZonaServiceImpl implements ZonaService {
                 .toList();
     }
 
+    @Override
+    public ZonaResponseDTO getZonaByConcesionId(Long id) {
+        return zonaRepository.findZonaByConcesionId(id)
+                .map(zonaMapper::toResponseDTO)
+                .orElseThrow(() -> new EntityNotFoundException("Zona no encontrada"));
+    }
+
     @Transactional
     @Override
     public ZonaResponseDTO create(ZonaRequestDTO zonaRequestDTO) {

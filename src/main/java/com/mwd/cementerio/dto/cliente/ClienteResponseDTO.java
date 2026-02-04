@@ -13,8 +13,11 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class ClienteResponseDTO extends UserResponseDTO {
+    private Long id;
     private String nombre;
     private String apellidos;
     private String telefono;
+    private String direccion;
+    private String dni;
 
 }

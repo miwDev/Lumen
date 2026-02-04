@@ -31,12 +31,15 @@ public class Zona {
     //@ValidateEnum #TODO
     private TipoZona tipo;
 
+    @Column(name = "precio_unitario")
+    private Double precioUnitario;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cementerio_id")
     private Cementerio cementerio;
 
     @Builder.Default
-    @OneToMany(mappedBy = "zona", cascade= CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "zona", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Parcela> parcelas = new ArrayList<>();
 
 }

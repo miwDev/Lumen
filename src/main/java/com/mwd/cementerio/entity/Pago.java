@@ -21,6 +21,14 @@ public class Pago {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
+    private String referencia;
+
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private PaymentStatus estado = PaymentStatus.PENDIENTE;
+
+
     @Column(nullable = false)
     @PositiveOrZero
     @DecimalMin("0.0")
@@ -37,16 +45,11 @@ public class Pago {
     //@ValidateEnum #TODO
     private MetodoPago metodo;
 
-    @Column(name = "porcentaje_descuento")
-    @Min(0)
-    @Max(100)
-    private Integer porcentajeDescuento;
-
     @OneToOne
     @JoinColumn(name = "concesion_id")
     private Concesion concesion;
 
-    @OneToOne
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "factura_id")
     private Facturacion factura;
 }

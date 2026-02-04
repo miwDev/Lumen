@@ -1,6 +1,8 @@
 package com.mwd.cementerio.repository;
 
 import com.mwd.cementerio.entity.Ayuntamiento;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,6 +17,14 @@ public interface AyuntamientoRepository extends JpaRepository<Ayuntamiento, Long
 
 
     boolean existsByEmail(String email);
+
+    /**
+     * Find by nombre optional.
+     *
+     * @param nombre the nombre
+     * @return the optional
+     */
+    Page<Ayuntamiento> findByNombreContainingIgnoreCase(String nombre, Pageable pageable);
 
     /**
      * Find by nombre optional.
