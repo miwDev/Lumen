@@ -21,12 +21,10 @@ public class Cliente extends User {
 
     @Column(nullable = false, length = 50)
     @NotBlank
-    @Pattern(regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-ZÁÉÍÓÚÑ\\s]*$", message = "El nombre debe empezar con mayúscula")
     private String nombre;
 
     @Column(nullable = false, length = 100)
     @NotBlank
-    @Pattern(regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-ZÁÉÍÓÚÑ\\s]*$", message = "Los apellidos deben empezar con mayúscula")
     private String apellidos;
 
     @Column(nullable = false, unique = true, length = 20)

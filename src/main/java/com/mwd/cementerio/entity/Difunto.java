@@ -21,23 +21,12 @@ public class Difunto {
 
     @Column(nullable = false)
     @NotBlank
-    @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-ZáéíóúñÁÉÍÓÚÑ\\s]*$",
-            message = "El nombre debe empezar con mayúscula y contener solo letras"
-    )
     private String nombre;
 
     @Column(nullable = false)
-    @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-ZáéíóúñÁÉÍÓÚÑ\\s]*$",
-            message = "Los apellidos deben empezar con mayúscula y contener solo letras"
-    )
     private String apellidos;
 
-    @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ].*$",
-            message = "El mensaje debe empezar con mayúscula"
-    )
+    
     private String mensaje;
 
     @Column()

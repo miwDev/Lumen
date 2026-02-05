@@ -17,5 +17,7 @@ public interface ServicioRealizadoService {
 
     SRealizadoResponseDTO update(Long id, SRealizadoRequestDTO dto);
 
+    void ejecutarTraslado(Long servicioId);
+
     void delete(Long id);
 }

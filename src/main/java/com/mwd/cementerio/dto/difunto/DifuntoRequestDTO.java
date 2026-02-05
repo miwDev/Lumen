@@ -16,24 +16,14 @@ import java.time.LocalDate;
 public class DifuntoRequestDTO {
 
     @NotBlank
-    @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*)*$",
-            message = "El nombre debe empezar con mayúscula y contener solo letras y espacios"
-    )
     private String nombre;
 
-    @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*)*$",
-            message = "El nombre debe empezar con mayúscula y contener solo letras y espacios"
-    )
+    @NotBlank
     private String apellidos;
 
-    @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ].*$",
-            message = "El mensaje debe empezar con mayúscula"
-    )
-    private String mensaje;
     
+    private String mensaje;
+
     @Past
     private LocalDate fechaNacimiento;
 

@@ -2,6 +2,7 @@ package com.mwd.cementerio.service;
 
 import com.mwd.cementerio.dto.concesion.ContratacionRequestDTO;
 import com.mwd.cementerio.dto.difunto.DifuntoRequestDTO;
+import com.mwd.cementerio.dto.difunto.ExhumacionRequestDTO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
@@ -19,4 +20,6 @@ public interface ContratacionService {
     Map<String, String> procesarContratacion(ContratacionRequestDTO request);
 
     public Map<String, String> procesarInhumacion(DifuntoRequestDTO request, MultipartFile foto, Long tarifaId, Long userId);
+
+    public Map<String, String> procesarExhumacion(ExhumacionRequestDTO request, Long tarifaId, Long userId);
 }

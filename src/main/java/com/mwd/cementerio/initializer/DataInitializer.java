@@ -48,10 +48,11 @@ public class DataInitializer implements CommandLineRunner {
 
     private final Random random = new Random();
 
-    private final String[] NOMBRES = {"Juan", "Maria", "Jose", "Ana", "Pedro", "Lucia", "Carlos", "Elena", "Miguel", "Sofia", "David", "Laura"};
-    private final String[] APELLIDOS = {"Garcia", "Lopez", "Martinez", "Sanchez", "Perez", "Gomez", "Ruiz", "Hernandez", "Diaz", "Moreno"};
+    // Aseguramos que los arrays base estén perfectamente capitalizados
+    private final String[] NOMBRES = {"Juan", "Maria", "Jose", "Ana", "Pedro", "Lucia", "Carlos", "Elena", "Miguel", "Sofia", "David", "Laura", "Antonio", "Carmen", "Francisco", "Isabel"};
+    private final String[] APELLIDOS = {"Garcia", "Lopez", "Martinez", "Sanchez", "Perez", "Gomez", "Ruiz", "Hernandez", "Diaz", "Moreno", "Muñoz", "Alvarez", "Romero", "Alonso"};
     private final String[] CALLES = {"Calle Mayor", "Avenida Espana", "Calle Real", "Paseo Constitucion", "Calle Ancha", "Avenida Parque", "Plaza Nueva"};
-    private final String[] MENSAJES_EPITAFIO = {"Siempre en nuestro recuerdo", "Descansa en paz", "Tu familia no te olvida", "Amado padre y esposo", "Recuerdo eterno"};
+    private final String[] MENSAJES_EPITAFIO = {"Siempre en nuestro recuerdo", "Descansa en paz", "Tu familia no te olvida", "Amado padre y esposo", "Recuerdo eterno", "En el cielo nos encontraremos"};
 
     private final String[] IMGS_AYTO = {
             "assets/aytoProfiles/5f890fec-5dfe-4a9e-95ed-9f5306d976ee.png",
@@ -94,7 +95,7 @@ public class DataInitializer implements CommandLineRunner {
             Cementerio cem3 = createCementerioRandom("Cementerio Municipal", ayto3);
 
             Zona z1Nichos = createZona(cem1, "Patio Los Olivos", TipoZona.NICHOS, 1500.0);
-            List<Parcela> p1Nichos = createGridParcelas(z1Nichos, 5, 2);
+            List<Parcela> p1Nichos = createGridParcelas(z1Nichos, 10, 2);
 
             Zona z1Tumbas = createZona(cem1, "San Miguel", TipoZona.TUMBAS, 3500.0);
             List<Parcela> p1Tumbas = createGridParcelas(z1Tumbas, 4, 2);
@@ -103,7 +104,7 @@ public class DataInitializer implements CommandLineRunner {
             List<Parcela> p1Criptas = createGridParcelas(z1Cripta, 2, 1);
 
             Zona z2Sur = createZona(cem2, "Zona Sur", TipoZona.NICHOS, 1000.0);
-            List<Parcela> p2Nichos = createGridParcelas(z2Sur, 4, 3);
+            List<Parcela> p2Nichos = createGridParcelas(z2Sur, 8, 3);
 
             Zona z3Entrada = createZona(cem3, "Entrada Principal", TipoZona.TUMBAS, 2500.0);
             List<Parcela> p3Tumbas = createGridParcelas(z3Entrada, 3, 2);
@@ -131,43 +132,72 @@ public class DataInitializer implements CommandLineRunner {
             Cliente cliente5 = createClienteRandom(roleCliente);
             crearConcesionConFactura(cliente5, List.of(p3Tumbas.get(0)), EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 75);
 
+            // Difuntos Recientes
             Parcela parcelaUbeda = p1Nichos.get(0);
-            Difunto difunto1 = createDifuntoRandom(parcelaUbeda);
+            Difunto difunto1 = createDifuntoRandom(parcelaUbeda, false);
             createFacturacionYServicioRealizado(cliente1, parcelaUbeda, servInhumar, difunto1.getFechaEntierro());
 
-            Parcela parcelaSevilla = p2Nichos.get(0);
-            Difunto difunto2 = createDifuntoRandom(parcelaSevilla);
-            createFacturacionYServicioRealizado(cliente4, parcelaSevilla, servInhumar, difunto2.getFechaEntierro());
+            // Difuntos Antiguos (>10 años)
+            for (int i = 2; i < 7; i++) {
+                Parcela p = p1Nichos.get(i);
+                p.setConcesion(concesionRepository.findAll().get(0));
+                parcelaRepository.save(p);
+                Difunto d = createDifuntoRandom(p, true);
+                createFacturacionYServicioRealizado(cliente1, p, servInhumar, d.getFechaEntierro());
+            }
+
+            for (int i = 3; i < 6; i++) {
+                Parcela p = p2Nichos.get(i);
+                p.setConcesion(concesionRepository.findAll().get(3));
+                parcelaRepository.save(p);
+                Difunto d = createDifuntoRandom(p, true);
+                createFacturacionYServicioRealizado(cliente4, p, servInhumar, d.getFechaEntierro());
+            }
         }
     }
 
-    private Cliente createClienteRandom(Role role) {
-        String nombre = NOMBRES[random.nextInt(NOMBRES.length)];
-        String ape1 = APELLIDOS[random.nextInt(APELLIDOS.length)];
-        String ape2 = APELLIDOS[random.nextInt(APELLIDOS.length)];
+    // MÉTODO CLAVE: Asegura que el texto cumpla con "Mayúscula al inicio de cada palabra"
+    private String formatProperly(String text) {
+        if (text == null || text.isBlank()) return "";
+        return Arrays.stream(text.trim().split("\\s+"))
+                .map(word -> word.substring(0, 1).toUpperCase() + word.substring(1).toLowerCase())
+                .collect(Collectors.joining(" "));
+    }
 
-        String email = nombre.toLowerCase() + "." + ape1.toLowerCase() + System.nanoTime() + "@test.com";
+    private Cliente createClienteRandom(Role role) {
+        String nombreRaw = NOMBRES[random.nextInt(NOMBRES.length)];
+        String ape1Raw = APELLIDOS[random.nextInt(APELLIDOS.length)];
+        String ape2Raw = APELLIDOS[random.nextInt(APELLIDOS.length)];
+
+        String nombre = formatProperly(nombreRaw);
+        String apellidos = formatProperly(ape1Raw + " " + ape2Raw);
+        String email = nombre.toLowerCase() + "." + ape1Raw.toLowerCase() + System.nanoTime() + "@test.com";
 
         return clienteRepository.save(Cliente.builder()
                 .email(email)
                 .password(passwordEncoder.encode("1234"))
                 .role(role)
                 .nombre(nombre)
-                .apellidos(ape1 + " " + ape2)
+                .apellidos(apellidos)
                 .dni(getRandomDni())
                 .telefono(getRandomMobilePhone())
                 .direccion(getRandomAddress())
                 .build());
     }
 
-    private Difunto createDifuntoRandom(Parcela parcela) {
-        LocalDate fechaNac = LocalDate.now().minusYears(70 + random.nextInt(20));
-        LocalDate fechaDef = LocalDate.now().minusDays(10 + random.nextInt(100));
+    private Difunto createDifuntoRandom(Parcela parcela, boolean esAntiguo) {
+        int offsetAnios = esAntiguo ? (10 + random.nextInt(15)) : 0;
+
+        LocalDate fechaNac = LocalDate.now().minusYears(70 + random.nextInt(20) + offsetAnios);
+        LocalDate fechaDef = LocalDate.now().minusYears(offsetAnios).minusDays(10 + random.nextInt(100));
         LocalDate fechaEnt = fechaDef.plusDays(2);
 
+        String nombre = formatProperly(NOMBRES[random.nextInt(NOMBRES.length)]);
+        String apellidos = formatProperly(APELLIDOS[random.nextInt(APELLIDOS.length)] + " " + APELLIDOS[random.nextInt(APELLIDOS.length)]);
+
         return difuntoRepository.save(Difunto.builder()
-                .nombre(NOMBRES[random.nextInt(NOMBRES.length)])
-                .apellidos(APELLIDOS[random.nextInt(APELLIDOS.length)] + " " + APELLIDOS[random.nextInt(APELLIDOS.length)])
+                .nombre(nombre)
+                .apellidos(apellidos)
                 .fechaNacimiento(fechaNac)
                 .fechaDefuncion(fechaDef)
                 .fechaEntierro(fechaEnt)
@@ -239,7 +269,7 @@ public class DataInitializer implements CommandLineRunner {
 
         Concesion concesion = Concesion.builder()
                 .cliente(cliente)
-                .fechaCompra(LocalDate.now())
+                .fechaCompra(LocalDate.now().minusYears(random.nextInt(5)))
                 .fechaCaducidad(LocalDate.now().plusYears(anios))
                 .precio(total)
                 .vencido(false)

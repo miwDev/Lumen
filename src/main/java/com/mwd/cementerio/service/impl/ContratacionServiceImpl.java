@@ -2,6 +2,7 @@ package com.mwd.cementerio.service.impl;
 
 import com.mwd.cementerio.dto.concesion.ContratacionRequestDTO;
 import com.mwd.cementerio.dto.difunto.DifuntoRequestDTO;
+import com.mwd.cementerio.dto.difunto.ExhumacionRequestDTO;
 import com.mwd.cementerio.entity.*;
 import com.mwd.cementerio.mapper.ClienteMapper;
 import com.mwd.cementerio.mapper.DifuntoMapper;
@@ -204,6 +205,81 @@ public class ContratacionServiceImpl implements ContratacionService {
                 URL_CLIENTE_SERVICIOS,
                 URL_GENERAL_ERROR
         );
+
+        return Map.of("redirectUrl", redirectUrl);
+    }
+
+    @Override
+    @Transactional
+    public Map<String, String> procesarExhumacion(ExhumacionRequestDTO request, Long tarifaId, Long userId) {
+
+        Cliente cliente = clienteRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+
+        Difunto difunto = difuntoRepository.findById(request.getDifuntoId())
+                .orElseThrow(() -> new RuntimeException("Difunto no encontrado"));
+
+        Parcela nuevaParcela = parcelaRepository.findById(request.getNuevaParcelaId())
+                .orElseThrow(() -> new RuntimeException("Parcela destino no encontrada"));
+
+        Tarifa tarifa = tarifaRepository.findById(tarifaId)
+                .orElseThrow(() -> new RuntimeException("Tarifa no encontrada"));
+
+
+        if (nuevaParcela.getConcesion() == null ||
+                !nuevaParcela.getConcesion().getCliente().getId().equals(cliente.getId())) {
+            throw new RuntimeException("La parcela destino no le pertenece o no tiene concesión activa.");
+        }
+
+        int ocupacion = nuevaParcela.getDifuntos() != null ? nuevaParcela.getDifuntos().size() : 0;
+        if (ocupacion >= nuevaParcela.getCapacidad()) {
+            throw new RuntimeException("La parcela destino no tiene huecos libres.");
+        }
+
+        Facturacion factura = Facturacion.builder()
+                .nombre(cliente.getNombre())
+                .apellido(cliente.getApellidos())
+                .dni(cliente.getDni())
+                .direccion(cliente.getDireccion())
+                .fechaEmision(LocalDateTime.now())
+                .importe(tarifa.getPrecio())
+                .numeroFactura("FAC-TRSL-" + System.currentTimeMillis())
+                .pagada(false)
+                .cliente(cliente)
+                .build();
+        factura = facturacionRepository.save(factura);
+
+        String datosTraslado = String.format("TRASLADO|DIFUNTO_ID:%d|DESTINO_ID:%d",
+                difunto.getId(),
+                nuevaParcela.getId());
+
+        ServicioRealizado servicio = ServicioRealizado.builder()
+                .servicio(tarifa.getServicio())
+                .parcela(difunto.getParcela())
+                .precio(tarifa.getPrecio())
+                .fechaRealizacion(LocalDate.now())
+                .estado(EstadoServicio.PENDIENTE_PAGO)
+                .factura(factura)
+                .observaciones(datosTraslado)
+                .build();
+        servicioRealizadoRepository.save(servicio);
+
+        // 4. PAGO
+        String referencia = UUID.randomUUID().toString();
+        Pago pago = Pago.builder()
+                .referencia(referencia)
+                .importe(tarifa.getPrecio())
+                .fecha(LocalDateTime.now())
+                .metodo(MetodoPago.TARJETA)
+                .estado(PaymentStatus.PENDIENTE)
+                .factura(factura)
+                .build();
+        pagoRepository.save(pago);
+
+
+        String redirectUrl = "http://localhost:8080/mock-redsys/pay?orderId=" + referencia +
+                "&urlOk=" + URL_CLIENTE_SERVICIOS +
+                "&urlKo=" + URL_GENERAL_ERROR;
 
         return Map.of("redirectUrl", redirectUrl);
     }

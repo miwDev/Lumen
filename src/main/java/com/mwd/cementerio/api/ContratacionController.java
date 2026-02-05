@@ -2,6 +2,7 @@ package com.mwd.cementerio.api;
 
 import com.mwd.cementerio.dto.concesion.ContratacionRequestDTO;
 import com.mwd.cementerio.dto.difunto.DifuntoRequestDTO;
+import com.mwd.cementerio.dto.difunto.ExhumacionRequestDTO;
 import com.mwd.cementerio.entity.User;
 import com.mwd.cementerio.service.ContratacionService;
 import jakarta.validation.Valid;
@@ -37,6 +38,16 @@ public class ContratacionController {
             @AuthenticationPrincipal User user) {
 
         Map<String, String> response = contratacionService.procesarInhumacion(datos, foto, tarifaId, user.getId());
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/exhumacion")
+    public ResponseEntity<Map<String, String>> solicitarExhumacion(
+            @RequestBody @Valid ExhumacionRequestDTO request,
+            @RequestParam("tarifaId") Long tarifaId,
+            @AuthenticationPrincipal User user) {
+
+        Map<String, String> response = contratacionService.procesarExhumacion(request, tarifaId, user.getId());
         return ResponseEntity.ok(response);
     }
 }

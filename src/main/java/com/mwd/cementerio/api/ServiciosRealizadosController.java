@@ -47,6 +47,12 @@ public class ServiciosRealizadosController {
         return ResponseEntity.ok(servicioRealizadoService.update(id, dto));
     }
 
+    @PostMapping("/{id}/ejecutar-traslado")
+    public ResponseEntity<Void> ejecutarTraslado(@PathVariable Long id) {
+        servicioRealizadoService.ejecutarTraslado(id);
+        return ResponseEntity.ok().build();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         servicioRealizadoService.delete(id);

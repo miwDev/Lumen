@@ -2,10 +2,9 @@ package com.mwd.cementerio.service.impl;
 
 import com.mwd.cementerio.dto.servicioRealizado.SRealizadoRequestDTO;
 import com.mwd.cementerio.dto.servicioRealizado.SRealizadoResponseDTO;
-import com.mwd.cementerio.entity.Parcela;
-import com.mwd.cementerio.entity.ServicioRealizado;
-import com.mwd.cementerio.entity.Tarifa;
+import com.mwd.cementerio.entity.*;
 import com.mwd.cementerio.mapper.ServicioRMapper;
+import com.mwd.cementerio.repository.DifuntoRepository;
 import com.mwd.cementerio.repository.ParcelaRepository;
 import com.mwd.cementerio.repository.ServicioRealizadoRepository;
 import com.mwd.cementerio.repository.TarifaRepository;
@@ -16,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -25,6 +25,7 @@ public class ServicioRealizadoServiceImpl implements ServicioRealizadoService {
 
     private final ServicioRealizadoRepository servicioRealizadoRepository;
     private final ParcelaRepository parcelaRepository;
+    private final DifuntoRepository difuntoRepository;
     private final TarifaRepository tarifaRepository;
     private final ServicioRMapper servicioRMapper;
 
@@ -105,5 +106,49 @@ public class ServicioRealizadoServiceImpl implements ServicioRealizadoService {
         }
 
         servicioRealizadoRepository.delete(existente);
+    }
+
+    @Override
+    @Transactional
+    public void ejecutarTraslado(Long servicioId) {
+        ServicioRealizado servicio = servicioRealizadoRepository.findById(servicioId)
+                .orElseThrow(() -> new RuntimeException("Servicio no encontrado"));
+
+        if (servicio.getEstado() == EstadoServicio.REALIZADO) {
+            throw new RuntimeException("Este traslado ya se ha realizado.");
+        }
+
+        String obs = servicio.getObservaciones();
+        if (obs == null || !obs.startsWith("TRASLADO|")) {
+            throw new RuntimeException("Este servicio no contiene datos válidos de traslado.");
+        }
+
+        try {
+            String[] partes = obs.split("\\|");
+
+            Long difuntoId = Long.parseLong(partes[1].split(":")[1]);
+
+            Long destinoId = Long.parseLong(partes[2].split(":")[1]);
+
+            Difunto difunto = difuntoRepository.findById(difuntoId)
+                    .orElseThrow(() -> new RuntimeException("El difunto a trasladar ya no existe."));
+
+            Parcela nuevaParcela = parcelaRepository.findById(destinoId)
+                    .orElseThrow(() -> new RuntimeException("La parcela destino ya no existe."));
+
+            if (nuevaParcela.getDifuntos().size() >= nuevaParcela.getCapacidad()) {
+                throw new RuntimeException("La parcela destino se ha llenado mientras se tramitaba la solicitud.");
+            }
+
+            difunto.setParcela(nuevaParcela);
+            difuntoRepository.save(difunto);
+
+            servicio.setEstado(EstadoServicio.REALIZADO);
+            servicio.setObservaciones(obs + "|EJECUTADO:" + LocalDate.now());
+            servicioRealizadoRepository.save(servicio);
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error procesando los datos del traslado: " + e.getMessage());
+        }
     }
 }

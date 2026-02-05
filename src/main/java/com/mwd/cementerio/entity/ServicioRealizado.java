@@ -36,6 +36,9 @@ public class ServicioRealizado {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoServicio estado;
+    
+    @Column(nullable = true)
+    private String observaciones;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "servicio_id")
