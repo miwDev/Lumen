@@ -22,15 +22,15 @@ public class Difunto {
     @Column(nullable = false)
     @NotBlank
     @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*)*$",
-            message = "El nombre debe empezar con mayúscula y contener solo letras y espacios"
+            regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-ZáéíóúñÁÉÍÓÚÑ\\s]*$",
+            message = "El nombre debe empezar con mayúscula y contener solo letras"
     )
     private String nombre;
 
     @Column(nullable = false)
     @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*)*$",
-            message = "El nombre debe empezar con mayúscula y contener solo letras y espacios"
+            regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-ZáéíóúñÁÉÍÓÚÑ\\s]*$",
+            message = "Los apellidos deben empezar con mayúscula y contener solo letras"
     )
     private String apellidos;
 
@@ -40,27 +40,19 @@ public class Difunto {
     )
     private String mensaje;
 
-    @Column(nullable = false)
-    @NotBlank
+    @Column()
     //@Pattern con la sintax de la foto AAAAA.jpg/png...etc #TODO
     private String foto;
 
     @Column(nullable = false)
-    @Min(1900)
-    //@Present Validar que <= 2026 #TODO
-    @Min(value = 1800, message = "El año de nacimiento no puede ser tan antiguo")
-    @Max(value = 2026, message = "El año no puede ser superior al actual")
-    private int nacimientoYear;
+    @Past
+    private LocalDate fechaNacimiento;
 
     @Column(nullable = false)
-    @Min(0)
-    //@Present Validar que <= 2026 #TODO
-    @Min(value = 1800, message = "El año de defunción no puede ser tan antiguo")
-    @Max(value = 2026, message = "El año no puede ser superior al actual")
-    private int defuncionYear;
+    @PastOrPresent
+    private LocalDate fechaDefuncion;
 
-    @Column(nullable = false)
-    @NotNull
+    @Column(nullable = true)
     private LocalDate fechaEntierro;
 
     @ManyToOne(fetch = FetchType.LAZY)

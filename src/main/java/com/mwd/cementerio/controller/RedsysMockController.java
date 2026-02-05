@@ -1,46 +1,51 @@
 package com.mwd.cementerio.controller;
 
-import com.mwd.cementerio.entity.Pago;
-import com.mwd.cementerio.repository.PagoRepository;
+import com.mwd.cementerio.service.PagoService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller; // Ojo: @Controller, no @RestController
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestTemplate;
-
-import java.util.Map;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/mock-redsys")
 @RequiredArgsConstructor
 public class RedsysMockController {
 
-    private final PagoRepository pagoRepo;
+    private final PagoService pagoService;
 
     @GetMapping("/pay")
-    public String pay(@RequestParam String orderId, Model model) {
-        Pago pago = pagoRepo.findByReferencia(orderId)
-                .orElseThrow(() -> new RuntimeException("Orden de pago no encontrada: " + orderId));
+    public String showPaymentPage(
+            @RequestParam("orderId") String orderId,
+            @RequestParam("urlOk") String urlOk,
+            @RequestParam("urlKo") String urlKo,
+            Model model) {
 
-        model.addAttribute("orderId", pago.getReferencia());
-        model.addAttribute("amount", pago.getImporte());
-
+        model.addAttribute("orderId", orderId);
+        model.addAttribute("urlOk", urlOk);
+        model.addAttribute("urlKo", urlKo);
         return "redsys-mock";
     }
 
-    @PostMapping("/result")
-    public String result(@RequestParam String orderId, @RequestParam String responseCode) {
-        RestTemplate rest = new RestTemplate();
-        try {
-            rest.postForEntity(
-                    "http://localhost:8080/api/pagos/callback", // URL interna
-                    Map.of("orderId", orderId, "responseCode", responseCode),
-                    Void.class
-            );
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+    @PostMapping("/submit")
+    public String processPayment(
+            @RequestParam("orderId") String orderId,
+            @RequestParam("action") String action,
+            @RequestParam("urlOk") String urlOk,
+            @RequestParam("urlKo") String urlKo) {
 
-        return "redirect:http://localhost:4200/concesion/resultado-pago?orderId=" + orderId;
+        boolean exito = "OK".equalsIgnoreCase(action);
+
+        try {
+            pagoService.confirmarPago(orderId, exito);
+        } catch (Exception e) {
+            return "redirect:" + urlKo;
+        }
+        String targetUrl = exito ? urlOk : urlKo;
+
+        String separator = targetUrl.contains("?") ? "&" : "?";
+        return "redirect:" + targetUrl;
     }
 }

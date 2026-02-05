@@ -32,6 +32,11 @@ public class TarifasController {
         return ResponseEntity.ok(tarifaService.findVigentes(cementerioId, anio));
     }
 
+    @GetMapping("/vigentes/parcela/{id}")
+    public ResponseEntity<List<TarifaResponseDTO>> findVigentesByParcelaId(@PathVariable Long id) {
+        return ResponseEntity.ok(tarifaService.findVigentesByParcelaId(id));
+    }
+
     @PostMapping
     public ResponseEntity<TarifaResponseDTO> create(@Valid @RequestBody TarifaRequestDTO dto) {
         TarifaResponseDTO created = tarifaService.create(dto);

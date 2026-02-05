@@ -5,7 +5,6 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -15,6 +14,7 @@ import java.time.LocalDateTime;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString(exclude = {"factura", "concesion"})
 public class Pago {
 
     @Id
@@ -27,7 +27,6 @@ public class Pago {
     @Enumerated(EnumType.STRING)
     @Builder.Default
     private PaymentStatus estado = PaymentStatus.PENDIENTE;
-
 
     @Column(nullable = false)
     @PositiveOrZero
@@ -42,14 +41,13 @@ public class Pago {
     @Column(nullable = false)
     @NotNull
     @Enumerated(EnumType.STRING)
-    //@ValidateEnum #TODO
     private MetodoPago metodo;
 
     @OneToOne
-    @JoinColumn(name = "concesion_id")
+    @JoinColumn(name = "concesion_id", unique = true)
     private Concesion concesion;
 
-    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "factura_id")
     private Facturacion factura;
 }

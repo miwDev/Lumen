@@ -18,5 +18,12 @@ public interface TarifaRepository extends JpaRepository<Tarifa, Long> {
 
     List<Tarifa> findByCementerio_IdAndAnio(Long cementerioId, Integer anio);
 
+    @Query("SELECT t FROM Tarifa t " +
+            "JOIN t.cementerio c " +
+            "JOIN c.zonas z " +
+            "JOIN z.parcelas p " +
+            "WHERE p.id = :id AND t.activo = true")
+    List<Tarifa> findTarifasByParcelaId(@Param("id") Long id);
+
     List<Tarifa> findByCementerio_IdAndAnioAndActivoTrue(Long cementerioId, Integer anio);
 }

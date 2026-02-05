@@ -4,6 +4,7 @@ import com.mwd.cementerio.security.jwt.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -37,6 +38,7 @@ public class SecurityConfig {
 
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/ayuntamientos/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/parcelas/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/difuntos/**").permitAll()
 
                         .requestMatchers("/api/ayuntamientos/**").permitAll()
                         .requestMatchers("/api/facturas/**").permitAll()
@@ -54,6 +56,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/contratacion/**").permitAll()
                         .requestMatchers("/api/pagos/**").permitAll()
                         .requestMatchers("/mock-redsys/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/pagos/callback").permitAll()
 
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session

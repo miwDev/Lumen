@@ -13,23 +13,27 @@ import java.util.Optional;
 @Repository
 public interface DifuntoRepository extends JpaRepository<Difunto, Long> {
 
-    // Métodos existentes que ya tenías...
     boolean existsByNombreAndApellidosAndParcela_Id(String nombre, String apellidos, Long pId);
 
     Optional<Difunto> findByNombre(String nombre);
 
     Optional<Difunto> findByNombreContainingIgnoreCaseOrApellidosContainingIgnoreCase(String nombre, String apellidos);
 
-    List<Difunto> findByNacimientoYear(int year);
+    // Usamos @Query para extraer el año del LocalDate fechaNacimiento
+    @Query("SELECT d FROM Difunto d WHERE YEAR(d.fechaNacimiento) = :year")
+    List<Difunto> findByNacimientoYear(@Param("year") int year);
 
-    List<Difunto> findByDefuncionYear(int year);
+    // Usamos @Query para extraer el año del LocalDate fechaDefuncion
+    @Query("SELECT d FROM Difunto d WHERE YEAR(d.fechaDefuncion) = :year")
+    List<Difunto> findByDefuncionYear(@Param("year") int year);
 
     List<Difunto> findByFechaEntierro(LocalDate fecha);
 
-    List<Difunto> findByParcela_Id(Long id);
+    List<Difunto> findByParcelaIdAndFechaEntierroNotNull(Long id);
+
+    List<Difunto> findByParcelaIdAndFechaEntierroIsNull(Long id);
 
     List<Difunto> findByParcela_Concesion_Id(Long id);
-
 
     @Query("SELECT MONTH(d.fechaEntierro), COUNT(d) " +
             "FROM Difunto d " +
@@ -38,9 +42,10 @@ public interface DifuntoRepository extends JpaRepository<Difunto, Long> {
             "ORDER BY MONTH(d.fechaEntierro)")
     List<Object[]> countEntierrosPorMesDesde(@Param("fechaInicio") LocalDate fechaInicio);
 
-    @Query("SELECT d.defuncionYear, COUNT(d) " +
+    // Corregido para usar YEAR() sobre el campo fechaDefuncion
+    @Query("SELECT YEAR(d.fechaDefuncion), COUNT(d) " +
             "FROM Difunto d " +
-            "GROUP BY d.defuncionYear " +
-            "ORDER BY d.defuncionYear ASC")
+            "GROUP BY YEAR(d.fechaDefuncion) " +
+            "ORDER BY YEAR(d.fechaDefuncion) ASC")
     List<Object[]> countDifuntosPorAnio();
 }

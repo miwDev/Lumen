@@ -13,6 +13,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -22,9 +23,11 @@ import java.util.List;
 @Slf4j
 public class DifuntoServiceImpl implements DifuntoService {
     private final ParcelaRepository parcelaRepository;
-
     private final DifuntoRepository difuntoRepository;
     private final DifuntoMapper difuntoMapper;
+    private final StorageService storageService;
+
+    private static final String FOLDER = "deceased";
 
     @Override
     public boolean existsInParcela(String nombre, String apellidos, Long parcelaId) {
@@ -35,7 +38,7 @@ public class DifuntoServiceImpl implements DifuntoService {
     public DifuntoResponseDTO getById(Long id) {
         return difuntoRepository.findById(id)
                 .map(difuntoMapper::toResponseDTO)
-                .orElseThrow(() -> new EntityNotFoundException("Difunto no encontrada por Id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Difunto no encontrado por Id: " + id));
     }
 
     @Override
@@ -49,7 +52,7 @@ public class DifuntoServiceImpl implements DifuntoService {
     public DifuntoResponseDTO getByNombreCompleto(String nombre, String apellidos) {
         return difuntoRepository.findByNombreContainingIgnoreCaseOrApellidosContainingIgnoreCase(nombre, apellidos)
                 .map(difuntoMapper::toResponseDTO)
-                .orElseThrow(() -> new EntityNotFoundException("Difunto no encontrada por Nombre y apellidos: " + nombre + ", " + apellidos));
+                .orElseThrow(() -> new EntityNotFoundException("Difunto no encontrado"));
     }
 
     @Override
@@ -75,7 +78,7 @@ public class DifuntoServiceImpl implements DifuntoService {
 
     @Override
     public List<DifuntoResponseDTO> findByParcelaId(Long id) {
-        return difuntoRepository.findByParcela_Id(id).stream()
+        return difuntoRepository.findByParcelaIdAndFechaEntierroNotNull(id).stream()
                 .map(difuntoMapper::toResponseDTO)
                 .toList();
     }
@@ -89,46 +92,60 @@ public class DifuntoServiceImpl implements DifuntoService {
 
     @Transactional
     @Override
-    public DifuntoResponseDTO create(DifuntoRequestDTO difuntoRequestDTO) {
-
+    public DifuntoResponseDTO create(DifuntoRequestDTO difuntoRequestDTO, MultipartFile foto) {
         if (this.existsInParcela(difuntoRequestDTO.getNombre(), difuntoRequestDTO.getApellidos(), difuntoRequestDTO.getParcelaId())) {
             throw new IllegalArgumentException("El difunto ya se encuentra en esta parcela");
-        } else {
-            Difunto difuntoEnt = difuntoMapper.toEntity(difuntoRequestDTO);
-
-            Parcela parcelaEnt = parcelaRepository.findById(difuntoRequestDTO.getParcelaId())
-                    .orElseThrow(() -> new EntityNotFoundException("Parcela no encontrada por Id: " + difuntoRequestDTO.getParcelaId()));
-
-            difuntoEnt.setParcela(parcelaEnt);
-
-            return difuntoMapper.toResponseDTO(difuntoRepository.save(difuntoEnt));
         }
-    }
 
-    @Transactional
-    @Override
-    public DifuntoResponseDTO update(Long id, DifuntoRequestDTO difuntoRequestDTO) {
+        Difunto difuntoEnt = difuntoMapper.toEntity(difuntoRequestDTO);
+        Parcela parcelaEnt = parcelaRepository.findById(difuntoRequestDTO.getParcelaId())
+                .orElseThrow(() -> new EntityNotFoundException("Parcela no encontrada"));
+        difuntoEnt.setParcela(parcelaEnt);
 
-        Difunto difuntoEnt = difuntoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Difunto no encontrada por Id: " + id));
-
-        difuntoMapper.updateDifuntoFromDTO(difuntoRequestDTO, difuntoEnt);
-
-        Parcela parcelaNueva = parcelaRepository.findById(difuntoRequestDTO.getParcelaId())
-                .orElseThrow(() -> new EntityNotFoundException("Parcela no encontrada por Id: " + difuntoRequestDTO.getParcelaId()));
-
-        difuntoEnt.setParcela(parcelaNueva);
+        if (foto != null && !foto.isEmpty()) {
+            String rutaFoto = storageService.store(foto, FOLDER);
+            difuntoEnt.setFoto(rutaFoto);
+        }
 
         return difuntoMapper.toResponseDTO(difuntoRepository.save(difuntoEnt));
     }
 
+    @Transactional
+    @Override
+    public DifuntoResponseDTO update(Long id, DifuntoRequestDTO difuntoRequestDTO, MultipartFile foto) {
+        Difunto difuntoEnt = difuntoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Difunto no encontrado"));
+
+        difuntoMapper.updateDifuntoFromDTO(difuntoRequestDTO, difuntoEnt);
+
+        if (!difuntoEnt.getParcela().getId().equals(difuntoRequestDTO.getParcelaId())) {
+            Parcela parcelaNueva = parcelaRepository.findById(difuntoRequestDTO.getParcelaId())
+                    .orElseThrow(() -> new EntityNotFoundException("Parcela no encontrada"));
+            difuntoEnt.setParcela(parcelaNueva);
+        }
+
+        if (foto != null && !foto.isEmpty()) {
+
+            if (difuntoEnt.getFoto() != null) {
+                storageService.deleteFile(difuntoEnt.getFoto());
+            }
+
+            String rutaFoto = storageService.store(foto, FOLDER);
+            difuntoEnt.setFoto(rutaFoto);
+        }
+
+        return difuntoMapper.toResponseDTO(difuntoRepository.save(difuntoEnt));
+    }
 
     @Override
     public void delete(Long id) {
-        if (!difuntoRepository.existsById(id)) {
-            throw new IllegalArgumentException("Difunto no existente para la id: " + id);
-        } else {
-            difuntoRepository.deleteById(id);
+        Difunto difunto = difuntoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Difunto no existente"));
+
+        if (difunto.getFoto() != null && !difunto.getFoto().isEmpty()) {
+            storageService.deleteFile(difunto.getFoto());
         }
+
+        difuntoRepository.deleteById(id);
     }
 }

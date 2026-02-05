@@ -41,6 +41,13 @@ public class TarifaServiceImpl implements TarifaService {
     }
 
     @Override
+    public List<TarifaResponseDTO> findVigentesByParcelaId(Long id) {
+        return tarifaRepository.findTarifasByParcelaId(id).stream()
+                .map(tarifaMapper::toDTO)
+                .toList();
+    }
+
+    @Override
     public TarifaResponseDTO create(TarifaRequestDTO dto) {
         if (!servicioRepository.existsById(dto.getServicioId())) {
             throw new EntityNotFoundException("Servicio no encontrado con id: " + dto.getServicioId());

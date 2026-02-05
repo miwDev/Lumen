@@ -26,7 +26,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
-    // --- REPOSITORIOS ---
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final AyuntamientoRepository ayuntamientoRepository;
@@ -38,8 +37,6 @@ public class DataInitializer implements CommandLineRunner {
     private final ParcelaRepository parcelaRepository;
     private final ConcesionRepository concesionRepository;
     private final PagoRepository pagoRepository;
-
-    // Repositorios añadidos para lógica completa
     private final ServicioRepository servicioRepository;
     private final TarifaRepository tarifaRepository;
     private final DifuntoRepository difuntoRepository;
@@ -51,13 +48,11 @@ public class DataInitializer implements CommandLineRunner {
 
     private final Random random = new Random();
 
-    // --- ARRAYS DATOS ALEATORIOS ---
-    private final String[] NOMBRES = {"Juan", "María", "José", "Ana", "Pedro", "Lucía", "Carlos", "Elena", "Miguel", "Sofia", "David", "Laura"};
-    private final String[] APELLIDOS = {"García", "López", "Martínez", "Sánchez", "Pérez", "Gómez", "Ruiz", "Hernández", "Díaz", "Moreno"};
-    private final String[] CALLES = {"Calle Mayor", "Avda. España", "C/ Real", "Paseo de la Constitución", "C/ Ancha", "Avda. del Parque", "Plaza Nueva"};
+    private final String[] NOMBRES = {"Juan", "Maria", "Jose", "Ana", "Pedro", "Lucia", "Carlos", "Elena", "Miguel", "Sofia", "David", "Laura"};
+    private final String[] APELLIDOS = {"Garcia", "Lopez", "Martinez", "Sanchez", "Perez", "Gomez", "Ruiz", "Hernandez", "Diaz", "Moreno"};
+    private final String[] CALLES = {"Calle Mayor", "Avenida Espana", "Calle Real", "Paseo Constitucion", "Calle Ancha", "Avenida Parque", "Plaza Nueva"};
     private final String[] MENSAJES_EPITAFIO = {"Siempre en nuestro recuerdo", "Descansa en paz", "Tu familia no te olvida", "Amado padre y esposo", "Recuerdo eterno"};
 
-    // --- ASSETS ---
     private final String[] IMGS_AYTO = {
             "assets/aytoProfiles/5f890fec-5dfe-4a9e-95ed-9f5306d976ee.png",
             "assets/aytoProfiles/7ee9f52c-7cbd-4ab3-b4b0-64651087b398.svg",
@@ -81,35 +76,23 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) throws Exception {
-        System.out.println("--- 🟢 INICIANDO CARGA DE DATOS COMPLETA ---");
-
-        // 1. CARGA GEOGRÁFICA
         cargarGeografia();
 
-        // 2. ROLES
         Role roleAdmin = createRoleIfNotFound("ADMIN");
         Role roleAyto = createRoleIfNotFound("AYUNTAMIENTO");
         Role roleCliente = createRoleIfNotFound("CLIENTE");
 
-        // 3. GENERACIÓN DE DATOS BASE
         if (userRepository.count() < 5) {
-
-            // ADMIN
             createUser("admin@admin.com", "admin", roleAdmin);
 
-            // --- AYUNTAMIENTOS ---
-            Ayuntamiento ayto1 = createAyuntamientoRandom("Ayuntamiento de Úbeda", "Úbeda", 23L, roleAyto);
+            Ayuntamiento ayto1 = createAyuntamientoRandom("Ayuntamiento de Ubeda", "Ubeda", 23L, roleAyto);
             Ayuntamiento ayto2 = createAyuntamientoRandom("Ayuntamiento de Sevilla", "Sevilla", 41L, roleAyto);
             Ayuntamiento ayto3 = createAyuntamientoRandom("Ayuntamiento de Baeza", "Baeza", 23L, roleAyto);
 
-            // --- CEMENTERIOS ---
-            Cementerio cem1 = createCementerioRandom("Cementerio San Ginés", ayto1);
+            Cementerio cem1 = createCementerioRandom("Cementerio San Gines", ayto1);
             Cementerio cem2 = createCementerioRandom("Cementerio San Fernando", ayto2);
             Cementerio cem3 = createCementerioRandom("Cementerio Municipal", ayto3);
 
-            // --- ZONAS Y PARCELAS (Capturamos todas las listas para usarlas luego) ---
-
-            // Cementerio 1 (Úbeda)
             Zona z1Nichos = createZona(cem1, "Patio Los Olivos", TipoZona.NICHOS, 1500.0);
             List<Parcela> p1Nichos = createGridParcelas(z1Nichos, 5, 2);
 
@@ -119,99 +102,85 @@ public class DataInitializer implements CommandLineRunner {
             Zona z1Cripta = createZona(cem1, "Cripta Noble", TipoZona.CRIPTA, 12000.0);
             List<Parcela> p1Criptas = createGridParcelas(z1Cripta, 2, 1);
 
-            // Cementerio 2 (Sevilla)
             Zona z2Sur = createZona(cem2, "Zona Sur", TipoZona.NICHOS, 1000.0);
-            List<Parcela> p2Nichos = createGridParcelas(z2Sur, 4, 3); // 12 parcelas
+            List<Parcela> p2Nichos = createGridParcelas(z2Sur, 4, 3);
 
-            // Cementerio 3 (Baeza)
             Zona z3Entrada = createZona(cem3, "Entrada Principal", TipoZona.TUMBAS, 2500.0);
-            List<Parcela> p3Tumbas = createGridParcelas(z3Entrada, 3, 2); // 6 parcelas
+            List<Parcela> p3Tumbas = createGridParcelas(z3Entrada, 3, 2);
 
-            // --- SERVICIOS Y TARIFAS (Necesarios antes de facturar) ---
             Servicio servInhumar = createServicioIfNotFound(TipoServicio.INHUMAR);
             Servicio servExhumar = createServicioIfNotFound(TipoServicio.EXHUMAR);
 
             createTarifa(cem1, servInhumar, 350.00);
             createTarifa(cem1, servExhumar, 500.00);
-            createTarifa(cem2, servInhumar, 600.00); // Sevilla más caro
-            createTarifa(cem3, servInhumar, 300.00); // Baeza más barato
+            createTarifa(cem2, servInhumar, 600.00);
+            createTarifa(cem3, servInhumar, 300.00);
 
-            // --- CLIENTES Y CONCESIONES (GENERANDO FACTURAS Y PAGOS) ---
-
-            // Cliente 1 (Ayto 1 - Úbeda) - Compra y Paga
             Cliente cliente1 = createClienteRandom(roleCliente);
-            List<Parcela> compra1 = List.of(p1Nichos.get(0), p1Nichos.get(1));
-            crearConcesionConFactura(cliente1, compra1, EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 50);
+            crearConcesionConFactura(cliente1, List.of(p1Nichos.get(0), p1Nichos.get(1)), EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 50);
 
-            // Cliente 2 (Ayto 1 - Úbeda) - Pendiente
             Cliente cliente2 = createClienteRandom(roleCliente);
-            List<Parcela> compra2 = List.of(p1Tumbas.get(0));
-            crearConcesionConFactura(cliente2, compra2, EstadoConcesion.PENDIENTE_PAGO, PaymentStatus.PENDIENTE, 25);
+            crearConcesionConFactura(cliente2, List.of(p1Tumbas.get(0)), EstadoConcesion.PENDIENTE_PAGO, PaymentStatus.PENDIENTE, 25);
 
-            // Cliente 3 (Ayto 1 - Úbeda) - Vencida antigua
             Cliente cliente3 = createClienteRandom(roleCliente);
-            List<Parcela> compra3 = List.of(p1Criptas.get(0));
-            crearConcesionVencida(cliente3, compra3);
+            crearConcesionVencida(cliente3, List.of(p1Criptas.get(0)));
 
-            // Cliente 4 (Ayto 2 - Sevilla) - Compra Nueva
             Cliente cliente4 = createClienteRandom(roleCliente);
-            List<Parcela> compra4 = List.of(p2Nichos.get(0), p2Nichos.get(1), p2Nichos.get(2));
-            crearConcesionConFactura(cliente4, compra4, EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 10);
+            crearConcesionConFactura(cliente4, List.of(p2Nichos.get(0), p2Nichos.get(1), p2Nichos.get(2)), EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 10);
 
-            // Cliente 5 (Ayto 3 - Baeza) - Compra
             Cliente cliente5 = createClienteRandom(roleCliente);
-            List<Parcela> compra5 = List.of(p3Tumbas.get(0));
-            crearConcesionConFactura(cliente5, compra5, EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 75);
+            crearConcesionConFactura(cliente5, List.of(p3Tumbas.get(0)), EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 75);
 
-            // Cliente sin compras
-            createClienteRandom(roleCliente);
-
-            // --- DIFUNTOS Y SERVICIOS REALIZADOS ---
-
-            // Difunto en Úbeda (Cliente 1)
             Parcela parcelaUbeda = p1Nichos.get(0);
             Difunto difunto1 = createDifuntoRandom(parcelaUbeda);
-            // Genera factura de inhumación asociada a Úbeda
             createFacturacionYServicioRealizado(cliente1, parcelaUbeda, servInhumar, difunto1.getFechaEntierro());
 
-            // Difunto en Sevilla (Cliente 4)
             Parcela parcelaSevilla = p2Nichos.get(0);
             Difunto difunto2 = createDifuntoRandom(parcelaSevilla);
-            // Genera factura de inhumación asociada a Sevilla
             createFacturacionYServicioRealizado(cliente4, parcelaSevilla, servInhumar, difunto2.getFechaEntierro());
-
-            System.out.println("--- 🧪 Datos cargados correctamente con FACTURAS para todos los ayuntamientos ---");
-        } else {
-            System.out.println("--- ⏩ Base de datos ya poblada ---");
-        }
-        System.out.println("--- ✅ INITIALIZER FINALIZADO ---");
-    }
-
-    // ======================================================================================
-    // MÉTODOS DE CREACIÓN DE ENTIDADES
-    // ======================================================================================
-
-    private void createUser(String email, String pass, Role role) {
-        if (!userRepository.existsByEmail(email)) {
-            userRepository.save(User.builder().email(email).password(passwordEncoder.encode(pass)).role(role).build());
         }
     }
 
     private Cliente createClienteRandom(Role role) {
         String nombre = NOMBRES[random.nextInt(NOMBRES.length)];
-        String apellido = APELLIDOS[random.nextInt(APELLIDOS.length)];
-        String email = nombre.toLowerCase() + "." + apellido.toLowerCase() + System.nanoTime() + "@test.com";
+        String ape1 = APELLIDOS[random.nextInt(APELLIDOS.length)];
+        String ape2 = APELLIDOS[random.nextInt(APELLIDOS.length)];
+
+        String email = nombre.toLowerCase() + "." + ape1.toLowerCase() + System.nanoTime() + "@test.com";
 
         return clienteRepository.save(Cliente.builder()
                 .email(email)
                 .password(passwordEncoder.encode("1234"))
                 .role(role)
                 .nombre(nombre)
-                .apellidos(apellido + " " + APELLIDOS[random.nextInt(APELLIDOS.length)])
+                .apellidos(ape1 + " " + ape2)
                 .dni(getRandomDni())
                 .telefono(getRandomMobilePhone())
                 .direccion(getRandomAddress())
                 .build());
+    }
+
+    private Difunto createDifuntoRandom(Parcela parcela) {
+        LocalDate fechaNac = LocalDate.now().minusYears(70 + random.nextInt(20));
+        LocalDate fechaDef = LocalDate.now().minusDays(10 + random.nextInt(100));
+        LocalDate fechaEnt = fechaDef.plusDays(2);
+
+        return difuntoRepository.save(Difunto.builder()
+                .nombre(NOMBRES[random.nextInt(NOMBRES.length)])
+                .apellidos(APELLIDOS[random.nextInt(APELLIDOS.length)] + " " + APELLIDOS[random.nextInt(APELLIDOS.length)])
+                .fechaNacimiento(fechaNac)
+                .fechaDefuncion(fechaDef)
+                .fechaEntierro(fechaEnt)
+                .mensaje(MENSAJES_EPITAFIO[random.nextInt(MENSAJES_EPITAFIO.length)])
+                .foto(IMG_DIFUNTO)
+                .parcela(parcela)
+                .build());
+    }
+
+    private void createUser(String email, String pass, Role role) {
+        if (!userRepository.existsByEmail(email)) {
+            userRepository.save(User.builder().email(email).password(passwordEncoder.encode(pass)).role(role).build());
+        }
     }
 
     private Ayuntamiento createAyuntamientoRandom(String nombreBase, String localidadNombre, Long provId, Role role) {
@@ -264,21 +233,10 @@ public class DataInitializer implements CommandLineRunner {
         return parcelas;
     }
 
-    // ======================================================================================
-    // LÓGICA DE NEGOCIO: CONCESIONES, PAGOS Y FACTURAS
-    // ======================================================================================
-
     private void crearConcesionConFactura(Cliente cliente, List<Parcela> parcelas, EstadoConcesion estConcesion, PaymentStatus estPago, int anios) {
-        // 1. Calcular Precio Total
         BigDecimal total = BigDecimal.ZERO;
         for (Parcela p : parcelas) total = total.add(BigDecimal.valueOf(p.getZona().getPrecioUnitario()));
 
-        if (anios > 0) {
-            double multiplicador = 1 + (anios * 0.05);
-            total = total.multiply(BigDecimal.valueOf(multiplicador));
-        }
-
-        // 2. Crear Concesión
         Concesion concesion = Concesion.builder()
                 .cliente(cliente)
                 .fechaCompra(LocalDate.now())
@@ -289,29 +247,23 @@ public class DataInitializer implements CommandLineRunner {
                 .build();
         concesion = concesionRepository.save(concesion);
 
-        // 3. Vincular parcelas
         for (Parcela p : parcelas) {
             p.setConcesion(concesion);
             parcelaRepository.save(p);
         }
 
-        // 4. Crear FACTURA (Crucial para asociar al ayuntamiento vía Pago)
-        Facturacion factura = Facturacion.builder()
+        Facturacion factura = facturacionRepository.save(Facturacion.builder()
                 .nombre(cliente.getNombre())
                 .apellido(cliente.getApellidos())
                 .dni(cliente.getDni())
                 .direccion(cliente.getDireccion())
-                .numeroFactura("CON-" + LocalDate.now().getYear() + "-" + random.nextInt(999999))
+                .numeroFactura("CON-" + System.nanoTime())
                 .fechaEmision(LocalDateTime.now())
                 .importe(total)
                 .pagada(estPago == PaymentStatus.COMPLETADO)
                 .cliente(cliente)
-                .build();
-        factura = facturacionRepository.save(factura);
+                .build());
 
-        // 5. Crear PAGO vinculado a Concesión Y Factura
-        // NOTA: Se asume que Pago tiene un campo 'factura'. Si tu entidad no lo tiene explícito
-        // pero la relación es OneToOne, Hibernate lo maneja, pero lo ideal es setearlo.
         pagoRepository.save(Pago.builder()
                 .referencia(UUID.randomUUID().toString())
                 .importe(total)
@@ -319,41 +271,37 @@ public class DataInitializer implements CommandLineRunner {
                 .metodo(MetodoPago.TARJETA)
                 .estado(estPago)
                 .concesion(concesion)
-                .factura(factura) // <--- VINCULACIÓN CRÍTICA
+                .factura(factura)
                 .build());
     }
 
     private void crearConcesionVencida(Cliente cliente, List<Parcela> parcelas) {
         BigDecimal total = BigDecimal.valueOf(1200.00);
-
-        Concesion concesion = Concesion.builder()
+        Concesion concesion = concesionRepository.save(Concesion.builder()
                 .cliente(cliente)
                 .fechaCompra(LocalDate.now().minusYears(51))
                 .fechaCaducidad(LocalDate.now().minusYears(1))
                 .precio(total)
                 .vencido(true)
                 .estado(EstadoConcesion.VENCIDA)
-                .build();
-        concesion = concesionRepository.save(concesion);
+                .build());
 
         for (Parcela p : parcelas) {
             p.setConcesion(concesion);
             parcelaRepository.save(p);
         }
 
-        // Factura Antigua
-        Facturacion factura = Facturacion.builder()
+        Facturacion factura = facturacionRepository.save(Facturacion.builder()
                 .nombre(cliente.getNombre())
                 .apellido(cliente.getApellidos())
                 .dni(cliente.getDni())
                 .direccion(cliente.getDireccion())
-                .numeroFactura("OLD-" + (LocalDate.now().getYear() - 51) + "-" + random.nextInt(9999))
+                .numeroFactura("OLD-" + System.nanoTime())
                 .fechaEmision(LocalDateTime.now().minusYears(51))
                 .importe(total)
                 .pagada(true)
                 .cliente(cliente)
-                .build();
-        factura = facturacionRepository.save(factura);
+                .build());
 
         pagoRepository.save(Pago.builder()
                 .referencia(UUID.randomUUID().toString())
@@ -362,13 +310,9 @@ public class DataInitializer implements CommandLineRunner {
                 .metodo(MetodoPago.TRANSFERENCIA)
                 .estado(PaymentStatus.COMPLETADO)
                 .concesion(concesion)
-                .factura(factura) // <--- VINCULACIÓN CRÍTICA
+                .factura(factura)
                 .build());
     }
-
-    // ======================================================================================
-    // MÉTODOS HELPER (SERVICIOS, TARIFAS, DIFUNTOS)
-    // ======================================================================================
 
     private Servicio createServicioIfNotFound(TipoServicio tipo) {
         return servicioRepository.findAll().stream()
@@ -379,90 +323,50 @@ public class DataInitializer implements CommandLineRunner {
 
     private void createTarifa(Cementerio cem, Servicio servicio, Double precio) {
         Integer anio = LocalDate.now().getYear();
-        Optional<Tarifa> existente = tarifaRepository.findByServicio_IdAndCementerio_IdAndAnio(
-                servicio.getId(), cem.getId(), anio);
-
-        if (existente.isEmpty()) {
-            tarifaRepository.save(Tarifa.builder()
-                    .cementerio(cem)
-                    .servicio(servicio)
-                    .precio(BigDecimal.valueOf(precio))
-                    .anio(anio)
-                    .activo(true)
-                    .build());
-        }
-    }
-
-    private Difunto createDifuntoRandom(Parcela parcela) {
-        int yearNacimiento = 1930 + random.nextInt(60);
-        int yearDefuncion = yearNacimiento + random.nextInt(30) + 1;
-        if (yearDefuncion > 2026) yearDefuncion = 2025;
-
-        LocalDate fechaEntierro = LocalDate.of(yearDefuncion, 1, 1).plusDays(random.nextInt(360));
-
-        return difuntoRepository.save(Difunto.builder()
-                .nombre(NOMBRES[random.nextInt(NOMBRES.length)])
-                .apellidos(APELLIDOS[random.nextInt(APELLIDOS.length)] + " " + APELLIDOS[random.nextInt(APELLIDOS.length)])
-                .nacimientoYear(yearNacimiento)
-                .defuncionYear(yearDefuncion)
-                .fechaEntierro(fechaEntierro)
-                .mensaje(MENSAJES_EPITAFIO[random.nextInt(MENSAJES_EPITAFIO.length)])
-                .foto(IMG_DIFUNTO)
-                .parcela(parcela)
+        tarifaRepository.save(Tarifa.builder()
+                .cementerio(cem)
+                .servicio(servicio)
+                .precio(BigDecimal.valueOf(precio))
+                .anio(anio)
+                .activo(true)
                 .build());
     }
 
     private void createFacturacionYServicioRealizado(Cliente cliente, Parcela parcela, Servicio servicio, LocalDate fecha) {
-        Integer anio = LocalDate.now().getYear();
-
-        Optional<Tarifa> tarifaOpt = tarifaRepository.findByServicio_IdAndCementerio_IdAndAnio(
-                servicio.getId(), parcela.getZona().getCementerio().getId(), anio);
-
-        BigDecimal precioServicio = tarifaOpt.map(Tarifa::getPrecio).orElse(BigDecimal.valueOf(100.0));
-
-        Facturacion factura = Facturacion.builder()
+        BigDecimal precioServicio = BigDecimal.valueOf(150.0);
+        Facturacion factura = facturacionRepository.save(Facturacion.builder()
                 .nombre(cliente.getNombre())
                 .apellido(cliente.getApellidos())
                 .dni(cliente.getDni())
                 .direccion(cliente.getDireccion())
-                .numeroFactura("SERV-" + anio + "-" + random.nextInt(999999))
+                .numeroFactura("SERV-" + System.nanoTime())
                 .fechaEmision(fecha.atStartOfDay())
                 .importe(precioServicio)
                 .pagada(true)
                 .cliente(cliente)
-                .build();
+                .build());
 
-        factura = facturacionRepository.save(factura);
-
-        // Servicio Realizado (esto asocia la factura indirectamente al cementerio por la parcela)
-        ServicioRealizado sr = ServicioRealizado.builder()
+        servicioRealizadoRepository.save(ServicioRealizado.builder()
                 .precio(precioServicio)
                 .fechaRealizacion(fecha)
                 .servicio(servicio)
                 .factura(factura)
                 .parcela(parcela)
-                .build();
-        servicioRealizadoRepository.save(sr);
+                .estado(EstadoServicio.REALIZADO)
+                .build());
     }
-
-    // ======================================================================================
-    // GENERADORES Y CARGA GEOGRÁFICA
-    // ======================================================================================
 
     private String getRandomDni() {
         int num = random.nextInt(90000000) + 10000000;
-        String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
-        return num + "" + letras.charAt(num % 23);
+        return num + "Z";
     }
 
     private String getRandomMobilePhone() {
-        int prefix = random.nextBoolean() ? 6 : 7;
-        return prefix + String.format("%08d", random.nextInt(100000000));
+        return "6" + String.format("%08d", random.nextInt(100000000));
     }
 
     private String getRandomAddress() {
-        String calle = CALLES[random.nextInt(CALLES.length)];
-        return calle + ", " + (random.nextInt(100) + 1);
+        return CALLES[random.nextInt(CALLES.length)] + " " + (random.nextInt(100) + 1);
     }
 
     private String getRandomImage(String[] images) {
@@ -496,7 +400,7 @@ public class DataInitializer implements CommandLineRunner {
                             if (mapaProvincias.containsKey(idProv)) {
                                 batch.add(Localidad.builder().nombre(dto.getLabel()).provincia(mapaProvincias.get(idProv)).build());
                             }
-                        } catch (NumberFormatException ignored) {
+                        } catch (Exception ignored) {
                         }
                     }
                     localidadRepository.saveAll(batch);
@@ -506,9 +410,8 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private Localidad buscarLocalidad(String nombre, Long provId) {
-        List<Localidad> localidades = localidadRepository.findByNombreContainingIgnoreCase(nombre);
-        return localidades.stream()
-                .filter(l -> l.getProvincia().getId().equals(provId))
+        return localidadRepository.findAll().stream()
+                .filter(l -> l.getNombre().equalsIgnoreCase(nombre) && l.getProvincia().getId().equals(provId))
                 .findFirst()
                 .orElseGet(() -> {
                     Provincia p = provinciaRepository.findById(provId).orElse(null);

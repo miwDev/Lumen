@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -15,7 +17,8 @@ public class DifuntoResponseDTO {
     private String apellidos;
     private String mensaje;
     private String foto;
-    private int nacimientoYear;
-    private int defuncionYear;
+    private LocalDate fechaNacimiento;
+    private LocalDate fechaDefuncion;
+    private LocalDate fechaEntierro;
     private Long parcelaId;
 }
