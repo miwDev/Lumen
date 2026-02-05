@@ -1,10 +1,7 @@
 package com.mwd.cementerio.dto.difunto;
 
 import jakarta.persistence.Column;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +15,6 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class DifuntoRequestDTO {
 
-    @Column(nullable = false)
     @NotBlank
     @Pattern(
             regexp = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*)*$",
@@ -26,7 +22,6 @@ public class DifuntoRequestDTO {
     )
     private String nombre;
 
-    @Column(nullable = false)
     @Pattern(
             regexp = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*)*$",
             message = "El nombre debe empezar con mayúscula y contener solo letras y espacios"
@@ -38,19 +33,13 @@ public class DifuntoRequestDTO {
             message = "El mensaje debe empezar con mayúscula"
     )
     private String mensaje;
+    
+    @Past
+    private LocalDate fechaNacimiento;
 
-    @Column(nullable = false)
-    @Min(1900)
-    //@Present Validar que <= 2026 #TODO
-    private int nacimientoYear;
+    @PastOrPresent
+    private LocalDate fechaDefuncion;
 
-    @Column(nullable = false)
-    @Min(0)
-    //@Present Validar que <= 2026 #TODO
-    private int defuncionYear;
-
-    @Column(nullable = false)
-    @NotNull
     private LocalDate fechaEntierro;
 
     @NotNull

@@ -11,6 +11,8 @@ public interface TarifaService {
 
     List<TarifaResponseDTO> findVigentes(Long cementerioId, Integer anio);
 
+    List<TarifaResponseDTO> findVigentesByParcelaId(Long id);
+
     TarifaResponseDTO create(TarifaRequestDTO dto);
 
     TarifaResponseDTO update(Long id, TarifaRequestDTO dto);

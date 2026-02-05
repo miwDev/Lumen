@@ -1,5 +1,6 @@
 package com.mwd.cementerio.repository;
 
+import com.mwd.cementerio.entity.Facturacion;
 import com.mwd.cementerio.entity.ServicioRealizado;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -14,4 +15,6 @@ public interface ServicioRealizadoRepository extends JpaRepository<ServicioReali
     List<ServicioRealizado> findByFacturaIsNullAndParcela_Zona_Cementerio_Id(Long cementerioId);
 
     List<ServicioRealizado> findByFacturaIsNull();
+
+    List<ServicioRealizado> findByFactura(Facturacion factura);
 }

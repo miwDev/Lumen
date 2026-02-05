@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -19,6 +20,7 @@ public class PagosController {
     private final ConcesionRepository concesionRepo;
     private final FacturacionRepository facturacionRepository;
 
+    @PostMapping("/callback")
     public ResponseEntity<Void> callback(@RequestBody Map<String, String> body) {
         String referencia = body.get("orderId");
         String responseCode = body.get("responseCode");
@@ -54,9 +56,15 @@ public class PagosController {
     }
 
     @GetMapping("/{referencia}")
-    public ResponseEntity<Pago> getEstadoPago(@PathVariable String referencia) {
+    public ResponseEntity<Map<String, Object>> getEstadoPago(@PathVariable String referencia) {
         return pagoRepo.findByReferencia(referencia)
-                .map(ResponseEntity::ok)
+                .map(pago -> {
+                    Map<String, Object> response = new HashMap<>();
+                    response.put("referencia", pago.getReferencia());
+                    response.put("estado", pago.getEstado());
+                    response.put("importe", pago.getImporte());
+                    return ResponseEntity.ok(response);
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 }

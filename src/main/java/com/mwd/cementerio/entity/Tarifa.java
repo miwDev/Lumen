@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "tarifa", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"cementerio_id", "servicio_id"})
+        @UniqueConstraint(columnNames = {"cementerio_id", "servicio_id", "anio"})
 })
 @Getter
 @Setter
@@ -30,7 +30,7 @@ public class Tarifa {
     @JoinColumn(name = "servicio_id", nullable = false)
     private Servicio servicio;
 
-    
+    @Column(nullable = false)
     private Integer anio;
 
     @Column(nullable = false)
@@ -38,6 +38,7 @@ public class Tarifa {
     @DecimalMin("0.0")
     private BigDecimal precio;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean activo = true;
 }

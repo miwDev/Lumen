@@ -1,12 +1,11 @@
 package com.mwd.cementerio.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "facturacion")
@@ -15,6 +14,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString(exclude = "pago")
 public class Facturacion {
 
     @Id
@@ -32,7 +32,6 @@ public class Facturacion {
 
     private String direccion;
 
-    // Datos de la Factura
     @Column(nullable = false, unique = true)
     private String numeroFactura;
 
@@ -46,12 +45,12 @@ public class Facturacion {
     @Column(nullable = false)
     private Boolean pagada = true;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cliente_id", nullable = true)
-    private Cliente cliente;
-
+    @JsonIgnore
     @OneToOne(mappedBy = "factura", cascade = CascadeType.ALL)
     private Pago pago;
 
-
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cliente_id", nullable = true)
+    private Cliente cliente;
 }

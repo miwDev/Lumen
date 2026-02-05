@@ -1,5 +1,6 @@
 package com.mwd.cementerio.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -44,12 +45,14 @@ public class Concesion {
     @Builder.Default
     private EstadoConcesion estado = EstadoConcesion.PENDIENTE_PAGO;
 
+    @JsonIgnore
+    @OneToOne(mappedBy = "concesion", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Pago pago;
+
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cliente_id", nullable = true)
     private Cliente cliente;
-
-    @OneToOne(mappedBy = "concesion", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Pago pago;
 
     @OneToMany(mappedBy = "concesion", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Parcela> parcelas = new ArrayList<>();

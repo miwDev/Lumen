@@ -16,22 +16,17 @@ import java.util.List;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString(callSuper = true, exclude = "concesiones")
 public class Cliente extends User {
 
     @Column(nullable = false, length = 50)
     @NotBlank
-    @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*)*$",
-            message = "El nombre debe empezar con mayúscula"
-    )
+    @Pattern(regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-ZÁÉÍÓÚÑ\\s]*$", message = "El nombre debe empezar con mayúscula")
     private String nombre;
 
     @Column(nullable = false, length = 100)
-    @NotBlank // Añadido NotBlank que faltaba
-    @Pattern(
-            regexp = "^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*(\\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*)*$",
-            message = "Los apellidos deben empezar con mayúscula"
-    )
+    @NotBlank
+    @Pattern(regexp = "^[A-ZÁÉÍÓÚÑ][a-zA-ZÁÉÍÓÚÑ\\s]*$", message = "Los apellidos deben empezar con mayúscula")
     private String apellidos;
 
     @Column(nullable = false, unique = true, length = 20)
@@ -54,6 +49,7 @@ public class Cliente extends User {
     @NotBlank
     private String direccion;
 
+    @Builder.Default
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Concesion> concesiones = new ArrayList<>();
 

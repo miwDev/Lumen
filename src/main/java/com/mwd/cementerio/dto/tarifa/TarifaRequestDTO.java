@@ -13,7 +13,7 @@ public class TarifaRequestDTO {
     @NotNull
     private Long cementerioId;
 
-    private Integer anio; // En tu entidad vi que este campo existe
+    private Integer anio;
 
     @NotNull
     @PositiveOrZero

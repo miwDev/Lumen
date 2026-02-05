@@ -2,12 +2,12 @@ package com.mwd.cementerio.service;
 
 import com.mwd.cementerio.dto.difunto.DifuntoRequestDTO;
 import com.mwd.cementerio.dto.difunto.DifuntoResponseDTO;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
 
 public interface DifuntoService {
-
     boolean existsInParcela(String nombre, String apellidos, Long parcelaId);
 
     DifuntoResponseDTO getById(Long id);
@@ -26,9 +26,11 @@ public interface DifuntoService {
 
     List<DifuntoResponseDTO> findByConcesionId(Long id);
 
-    DifuntoResponseDTO create(DifuntoRequestDTO difuntoRequestDTO);
+    // Método actualizado para aceptar foto
+    DifuntoResponseDTO create(DifuntoRequestDTO difuntoRequestDTO, MultipartFile foto);
 
-    DifuntoResponseDTO update(Long id, DifuntoRequestDTO difuntoRequestDTO);
+    // Método actualizado para aceptar foto
+    DifuntoResponseDTO update(Long id, DifuntoRequestDTO difuntoRequestDTO, MultipartFile foto);
 
     void delete(Long id);
 }
