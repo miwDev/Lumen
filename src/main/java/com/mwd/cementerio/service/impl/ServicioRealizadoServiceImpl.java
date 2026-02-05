@@ -56,6 +56,14 @@ public class ServicioRealizadoServiceImpl implements ServicioRealizadoService {
     }
 
     @Override
+    public List<SRealizadoResponseDTO> findSolicitadoByAytoId(Long id, EstadoServicio estado) {
+        return servicioRealizadoRepository.findSolicitudesPorAyuntamiento(id, estado)
+                .stream()
+                .map(servicioRMapper::toDTO)
+                .toList();
+    }
+
+    @Override
     public SRealizadoResponseDTO create(SRealizadoRequestDTO dto) {
         ServicioRealizado entidad = servicioRMapper.toEntity(dto);
 
@@ -150,5 +158,42 @@ public class ServicioRealizadoServiceImpl implements ServicioRealizadoService {
         } catch (Exception e) {
             throw new RuntimeException("Error procesando los datos del traslado: " + e.getMessage());
         }
+    }
+
+    @Override
+    @Transactional
+    public void finalizarServicio(Long id, LocalDate fechaReal) {
+        ServicioRealizado servicio = servicioRealizadoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Servicio no encontrado"));
+
+        if (servicio.getEstado() == EstadoServicio.REALIZADO) {
+            return;
+        }
+
+        String obs = servicio.getObservaciones();
+        if (obs != null && obs.startsWith("INHUMACION|")) {
+            try {
+                String[] partes = obs.split("\\|");
+                String idPart = partes[1];
+                Long difuntoId = Long.parseLong(idPart.split(":")[1]);
+
+                Difunto difunto = difuntoRepository.findById(difuntoId)
+                        .orElseThrow(() -> new EntityNotFoundException("El difunto asociado no existe"));
+
+                if (fechaReal != null) {
+                    difunto.setFechaEntierro(fechaReal);
+                    difuntoRepository.save(difunto);
+                }
+            } catch (Exception e) {
+                System.err.println("Error vinculando difunto en inhumación: " + e.getMessage());
+            }
+        }
+
+        servicio.setEstado(EstadoServicio.REALIZADO);
+        if (fechaReal != null) {
+            servicio.setFechaRealizacion(fechaReal);
+        }
+
+        servicioRealizadoRepository.save(servicio);
     }
 }

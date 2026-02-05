@@ -1,5 +1,6 @@
 package com.mwd.cementerio.dto.servicioRealizado;
 
+import com.mwd.cementerio.entity.EstadoServicio;
 import com.mwd.cementerio.entity.TipoServicio;
 import lombok.Data;
 
@@ -17,5 +18,8 @@ public class SRealizadoResponseDTO {
     private LocalDate fechaRealizacion;
     private BigDecimal precio;
 
-    private Long facturaId; // Puede ser null
+    private Long facturaId;
+
+    private EstadoServicio estado;
+    private String observaciones;
 }

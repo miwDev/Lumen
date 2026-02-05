@@ -16,7 +16,6 @@ public class SRealizadoRequestDTO {
     private Long parcelaId;
 
     @NotNull
-    @PastOrPresent
     private LocalDate fechaRealizacion;
 
     private BigDecimal precio;

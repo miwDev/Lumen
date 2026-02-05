@@ -165,6 +165,16 @@ public class ContratacionServiceImpl implements ContratacionService {
 
         factura = facturacionRepository.save(factura);
 
+        Difunto difunto = difuntoMapper.toEntity(request);
+        difunto.setParcela(parcela);
+        if (foto != null && !foto.isEmpty()) {
+            String ruta = storageService.store(foto, "deceased");
+            difunto.setFoto(ruta);
+        }
+        difunto = difuntoRepository.save(difunto);
+
+        String infoVinculacion = "INHUMACION|DIFUNTO_ID:" + difunto.getId();
+
         ServicioRealizado servicio = ServicioRealizado.builder()
                 .servicio(tarifa.getServicio())
                 .parcela(parcela)
@@ -172,19 +182,10 @@ public class ContratacionServiceImpl implements ContratacionService {
                 .fechaRealizacion(LocalDate.now())
                 .estado(EstadoServicio.PENDIENTE_PAGO)
                 .factura(factura)
+                .observaciones(infoVinculacion)
                 .build();
 
         servicioRealizadoRepository.save(servicio);
-
-        Difunto difunto = difuntoMapper.toEntity(request);
-        difunto.setParcela(parcela);
-
-        if (foto != null && !foto.isEmpty()) {
-            String ruta = storageService.store(foto, "deceased");
-            difunto.setFoto(ruta);
-        }
-
-        difuntoRepository.save(difunto);
 
         String referencia = UUID.randomUUID().toString();
 

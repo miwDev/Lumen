@@ -30,13 +30,12 @@ public class ServicioRealizado {
 
     @Column(nullable = false)
     @NotNull
-    @PastOrPresent
     private LocalDate fechaRealizacion;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoServicio estado;
-    
+
     @Column(nullable = true)
     private String observaciones;
 
