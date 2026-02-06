@@ -1,7 +1,10 @@
 package com.mwd.cementerio.service.impl;
 
+import com.mwd.cementerio.dto.tarifa.EstadoServicioConfigDTO;
 import com.mwd.cementerio.dto.tarifa.TarifaRequestDTO;
 import com.mwd.cementerio.dto.tarifa.TarifaResponseDTO;
+import com.mwd.cementerio.entity.Cementerio;
+import com.mwd.cementerio.entity.Servicio;
 import com.mwd.cementerio.entity.Tarifa;
 import com.mwd.cementerio.mapper.TarifaMapper;
 import com.mwd.cementerio.repository.CementerioRepository;
@@ -13,7 +16,10 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -83,6 +89,54 @@ public class TarifaServiceImpl implements TarifaService {
 
         tarifaMapper.updateEntity(dto, tarifa);
         return tarifaMapper.toDTO(tarifaRepository.save(tarifa));
+    }
+
+    @Override
+    public List<EstadoServicioConfigDTO> obtenerMapaServicios(Long cementerioId, Integer anio) {
+        List<Servicio> todosLosServicios = servicioRepository.findAll();
+
+        List<Tarifa> tarifasExistentes = tarifaRepository.findByCementerio_IdAndAnio(cementerioId, anio);
+
+        return todosLosServicios.stream().map(servicio -> {
+            Optional<Tarifa> tarifaOpt = tarifasExistentes.stream()
+                    .filter(t -> t.getServicio().getId().equals(servicio.getId()))
+                    .findFirst();
+
+            return EstadoServicioConfigDTO.builder()
+                    .servicioId(servicio.getId())
+                    .servicioNombre(servicio.getTipo().name())
+                    .servicioTipo(servicio.getTipo())
+                    .precio(tarifaOpt.map(Tarifa::getPrecio).orElse(BigDecimal.ZERO))
+                    .habilitado(tarifaOpt.isPresent())
+                    .build();
+        }).collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public void actualizarMasivo(Long cementerioId, Integer anio, List<EstadoServicioConfigDTO> configs) {
+        Cementerio cementerio = cementerioRepository.findById(cementerioId)
+                .orElseThrow(() -> new EntityNotFoundException("Cementerio no encontrado"));
+
+        for (EstadoServicioConfigDTO config : configs) {
+            Optional<Tarifa> tarifaExistente = tarifaRepository
+                    .findByServicio_IdAndCementerio_IdAndAnio(config.getServicioId(), cementerioId, anio);
+
+            if (config.isHabilitado()) {
+                Tarifa tarifa = tarifaExistente.orElseGet(() -> {
+                    Servicio s = servicioRepository.findById(config.getServicioId()).orElseThrow();
+                    return Tarifa.builder()
+                            .servicio(s)
+                            .cementerio(cementerio)
+                            .anio(anio)
+                            .build();
+                });
+                tarifa.setPrecio(config.getPrecio());
+                tarifaRepository.save(tarifa);
+            } else {
+                tarifaExistente.ifPresent(tarifaRepository::delete);
+            }
+        }
     }
 
     @Override

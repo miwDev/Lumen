@@ -22,6 +22,14 @@ public class ParcelaRequestDTO {
     @Min(0)
     private Double coordenadaY;
 
+    @NotNull
+    @Min(0)
+    private Double ancho;
+
+    @NotNull
+    @Min(0)
+    private Double alto;
+
     @NotBlank
     //@Pattern con la sintax de la foto AAAAA.jpg/png...etc #TODO
     private String foto;

@@ -18,6 +18,7 @@ public interface ParcelaMapper {
     @Mapping(source = "concesion.id", target = "concesionId")
     @Mapping(source = "zona.nombre", target = "zonaNombre")
     @Mapping(source = "zona.tipo", target = "zonaTipo")
+    @Mapping(source = "zona.id", target = "zonaId")
     ParcelaResponseDTO toResponseDTO(Parcela parcela);
 
     /**

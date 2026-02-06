@@ -1,5 +1,6 @@
 package com.mwd.cementerio.service;
 
+import com.mwd.cementerio.dto.tarifa.EstadoServicioConfigDTO;
 import com.mwd.cementerio.dto.tarifa.TarifaRequestDTO;
 import com.mwd.cementerio.dto.tarifa.TarifaResponseDTO;
 
@@ -16,6 +17,11 @@ public interface TarifaService {
     TarifaResponseDTO create(TarifaRequestDTO dto);
 
     TarifaResponseDTO update(Long id, TarifaRequestDTO dto);
+
+    List<EstadoServicioConfigDTO> obtenerMapaServicios(Long cementerioId, Integer anio);
+
+    void actualizarMasivo(Long cementerioId, Integer anio, List<EstadoServicioConfigDTO> configs);
+
 
     void delete(Long id);
 }

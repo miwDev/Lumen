@@ -33,6 +33,12 @@ public class Parcela {
     private Double coordenadaY;
 
     @Column(nullable = false)
+    private Double ancho;
+
+    @Column(nullable = false)
+    private Double alto;
+
+    @Column(nullable = false)
     @NotBlank
     //@Pattern con la sintax de la foto AAAAA.jpg/png...etc #TODO
     private String foto;

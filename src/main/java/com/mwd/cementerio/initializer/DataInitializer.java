@@ -48,11 +48,10 @@ public class DataInitializer implements CommandLineRunner {
 
     private final Random random = new Random();
 
-    // Aseguramos que los arrays base estén perfectamente capitalizados
-    private final String[] NOMBRES = {"Juan", "Maria", "Jose", "Ana", "Pedro", "Lucia", "Carlos", "Elena", "Miguel", "Sofia", "David", "Laura", "Antonio", "Carmen", "Francisco", "Isabel"};
-    private final String[] APELLIDOS = {"Garcia", "Lopez", "Martinez", "Sanchez", "Perez", "Gomez", "Ruiz", "Hernandez", "Diaz", "Moreno", "Muñoz", "Alvarez", "Romero", "Alonso"};
-    private final String[] CALLES = {"Calle Mayor", "Avenida Espana", "Calle Real", "Paseo Constitucion", "Calle Ancha", "Avenida Parque", "Plaza Nueva"};
-    private final String[] MENSAJES_EPITAFIO = {"Siempre en nuestro recuerdo", "Descansa en paz", "Tu familia no te olvida", "Amado padre y esposo", "Recuerdo eterno", "En el cielo nos encontraremos"};
+    private final String[] NOMBRES = {"Juan", "Maria", "Jose", "Ana", "Pedro", "Lucia", "Carlos", "Elena", "Miguel", "Sofia", "David", "Laura", "Antonio", "Carmen", "Francisco", "Isabel", "Manuel", "Rosa", "Rafael", "Dolores"};
+    private final String[] APELLIDOS = {"Garcia", "Lopez", "Martinez", "Sanchez", "Perez", "Gomez", "Ruiz", "Hernandez", "Diaz", "Moreno", "Muñoz", "Alvarez", "Romero", "Alonso", "Fernandez", "Jimenez"};
+    private final String[] CALLES = {"Calle Mayor", "Avenida Espana", "Calle Real", "Paseo Constitucion", "Calle Ancha", "Avenida Parque", "Plaza Nueva", "Calle Granada", "Avenida Andalucia", "Calle Sevilla"};
+    private final String[] MENSAJES_EPITAFIO = {"Siempre en nuestro recuerdo", "Descansa en paz", "Tu familia no te olvida", "Amado padre y esposo", "Recuerdo eterno", "En el cielo nos encontraremos", "Hasta siempre", "Nunca te olvidaremos"};
 
     private final String[] IMGS_AYTO = {
             "assets/aytoProfiles/5f890fec-5dfe-4a9e-95ed-9f5306d976ee.png",
@@ -84,79 +83,88 @@ public class DataInitializer implements CommandLineRunner {
         Role roleCliente = createRoleIfNotFound("CLIENTE");
 
         if (userRepository.count() < 5) {
+            // Admin
             createUser("admin@admin.com", "admin", roleAdmin);
 
+            // 1 Ayuntamiento
             Ayuntamiento ayto1 = createAyuntamientoRandom("Ayuntamiento de Ubeda", "Ubeda", 23L, roleAyto);
-            Ayuntamiento ayto2 = createAyuntamientoRandom("Ayuntamiento de Sevilla", "Sevilla", 41L, roleAyto);
-            Ayuntamiento ayto3 = createAyuntamientoRandom("Ayuntamiento de Baeza", "Baeza", 23L, roleAyto);
 
+            // 1 Cementerio
             Cementerio cem1 = createCementerioRandom("Cementerio San Gines", ayto1);
-            Cementerio cem2 = createCementerioRandom("Cementerio San Fernando", ayto2);
-            Cementerio cem3 = createCementerioRandom("Cementerio Municipal", ayto3);
 
-            Zona z1Nichos = createZona(cem1, "Patio Los Olivos", TipoZona.NICHOS, 1500.0);
-            List<Parcela> p1Nichos = createGridParcelas(z1Nichos, 10, 2);
-
-            Zona z1Tumbas = createZona(cem1, "San Miguel", TipoZona.TUMBAS, 3500.0);
-            List<Parcela> p1Tumbas = createGridParcelas(z1Tumbas, 4, 2);
-
-            Zona z1Cripta = createZona(cem1, "Cripta Noble", TipoZona.CRIPTA, 12000.0);
-            List<Parcela> p1Criptas = createGridParcelas(z1Cripta, 2, 1);
-
-            Zona z2Sur = createZona(cem2, "Zona Sur", TipoZona.NICHOS, 1000.0);
-            List<Parcela> p2Nichos = createGridParcelas(z2Sur, 8, 3);
-
-            Zona z3Entrada = createZona(cem3, "Entrada Principal", TipoZona.TUMBAS, 2500.0);
-            List<Parcela> p3Tumbas = createGridParcelas(z3Entrada, 3, 2);
-
+            // Servicios globales
             Servicio servInhumar = createServicioIfNotFound(TipoServicio.INHUMAR);
             Servicio servExhumar = createServicioIfNotFound(TipoServicio.EXHUMAR);
 
+            // 3 Zonas (una de cada tipo)
+            Zona zonaTumbas = createZona(cem1, "Zona de Tumbas", TipoZona.TUMBAS, 3500.0);
+            Zona zonaNichos = createZona(cem1, "Zona de Nichos", TipoZona.NICHOS, 1500.0);
+            Zona zonaCriptas = createZona(cem1, "Zona de Criptas", TipoZona.CRIPTA, 12000.0);
+
+            // Parcelas TUMBAS con coordenadas en porcentajes
+            Parcela tumbaP1 = createParcelaEspecifica(zonaTumbas, 6.40, 70.67, 12.24, 3.49, 4);
+            Parcela tumbaP2 = createParcelaEspecifica(zonaTumbas, 1.91, 46.69, 11.00, 4.51, 4);
+
+            // Parcelas NICHOS con coordenadas en porcentajes
+            Parcela nichoP1 = createParcelaEspecifica(zonaNichos, 15.07, 5.84, 2.01, 5.52, 1);
+            Parcela nichoP2 = createParcelaEspecifica(zonaNichos, 55.03, 11.95, 2.79, 4.80, 1);
+
+            // Parcelas CRIPTAS con coordenadas en porcentajes
+            Parcela criptaP1 = createParcelaEspecifica(zonaCriptas, 57.51, 81.72, 10.22, 14.54, 4);
+            Parcela criptaP2 = createParcelaEspecifica(zonaCriptas, 40.01, 66.60, 27.26, 5.23, 4);
+
+            // Tarifas
             createTarifa(cem1, servInhumar, 350.00);
             createTarifa(cem1, servExhumar, 500.00);
-            createTarifa(cem2, servInhumar, 600.00);
-            createTarifa(cem3, servInhumar, 300.00);
 
+            // Clientes y Concesiones
+
+            // Cliente 1: Tumba P1
             Cliente cliente1 = createClienteRandom(roleCliente);
-            crearConcesionConFactura(cliente1, List.of(p1Nichos.get(0), p1Nichos.get(1)), EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 50);
+            Concesion conc1 = crearConcesionConFactura(cliente1,
+                    List.of(tumbaP1),
+                    EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 50);
 
+            // Cliente 2: Tumba P2
             Cliente cliente2 = createClienteRandom(roleCliente);
-            crearConcesionConFactura(cliente2, List.of(p1Tumbas.get(0)), EstadoConcesion.PENDIENTE_PAGO, PaymentStatus.PENDIENTE, 25);
+            Concesion conc2 = crearConcesionConFactura(cliente2,
+                    List.of(tumbaP2),
+                    EstadoConcesion.PENDIENTE_PAGO, PaymentStatus.PENDIENTE, 25);
 
+            // Cliente 3: Nicho P1
             Cliente cliente3 = createClienteRandom(roleCliente);
-            crearConcesionVencida(cliente3, List.of(p1Criptas.get(0)));
+            Concesion conc3 = crearConcesionConFactura(cliente3,
+                    List.of(nichoP1),
+                    EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 30);
 
+            // Cliente 4: Nicho P2
             Cliente cliente4 = createClienteRandom(roleCliente);
-            crearConcesionConFactura(cliente4, List.of(p2Nichos.get(0), p2Nichos.get(1), p2Nichos.get(2)), EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 10);
+            Concesion conc4 = crearConcesionConFactura(cliente4,
+                    List.of(nichoP2),
+                    EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 40);
 
+            // Cliente 5: Cripta P1
             Cliente cliente5 = createClienteRandom(roleCliente);
-            crearConcesionConFactura(cliente5, List.of(p3Tumbas.get(0)), EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 75);
+            Concesion conc5 = crearConcesionConFactura(cliente5,
+                    List.of(criptaP1),
+                    EstadoConcesion.ACTIVA, PaymentStatus.COMPLETADO, 99);
 
-            // Difuntos Recientes
-            Parcela parcelaUbeda = p1Nichos.get(0);
-            Difunto difunto1 = createDifuntoRandom(parcelaUbeda, false);
-            createFacturacionYServicioRealizado(cliente1, parcelaUbeda, servInhumar, difunto1.getFechaEntierro());
+            // Cliente 6: Cripta P2 (vencida)
+            Cliente cliente6 = createClienteRandom(roleCliente);
+            Concesion conc6 = crearConcesionVencida(cliente6, List.of(criptaP2));
 
-            // Difuntos Antiguos (>10 años)
-            for (int i = 2; i < 7; i++) {
-                Parcela p = p1Nichos.get(i);
-                p.setConcesion(concesionRepository.findAll().get(0));
-                parcelaRepository.save(p);
-                Difunto d = createDifuntoRandom(p, true);
-                createFacturacionYServicioRealizado(cliente1, p, servInhumar, d.getFechaEntierro());
-            }
+            // Difuntos en algunas parcelas
+            Difunto difunto1 = createDifuntoRandom(tumbaP1, false);
+            createFacturacionYServicioRealizado(cliente1, tumbaP1, servInhumar, difunto1.getFechaEntierro());
 
-            for (int i = 3; i < 6; i++) {
-                Parcela p = p2Nichos.get(i);
-                p.setConcesion(concesionRepository.findAll().get(3));
-                parcelaRepository.save(p);
-                Difunto d = createDifuntoRandom(p, true);
-                createFacturacionYServicioRealizado(cliente4, p, servInhumar, d.getFechaEntierro());
-            }
+            Difunto difunto2 = createDifuntoRandom(nichoP1, false);
+            createFacturacionYServicioRealizado(cliente3, nichoP1, servInhumar, difunto2.getFechaEntierro());
+
+            Difunto difunto3 = createDifuntoRandom(criptaP1, true);
+            createFacturacionYServicioRealizado(cliente5, criptaP1, servInhumar, difunto3.getFechaEntierro());
         }
     }
 
-    // MÉTODO CLAVE: Asegura que el texto cumpla con "Mayúscula al inicio de cada palabra"
     private String formatProperly(String text) {
         if (text == null || text.isBlank()) return "";
         return Arrays.stream(text.trim().split("\\s+"))
@@ -248,22 +256,19 @@ public class DataInitializer implements CommandLineRunner {
                 .build());
     }
 
-    private List<Parcela> createGridParcelas(Zona zona, int cols, int rows) {
-        List<Parcela> parcelas = new ArrayList<>();
-        for (int x = 1; x <= cols; x++) {
-            for (int y = 1; y <= rows; y++) {
-                parcelas.add(parcelaRepository.save(Parcela.builder()
-                        .coordenadaX((double) x).coordenadaY((double) y)
-                        .capacidad(zona.getTipo() == TipoZona.NICHOS ? 1 : 4)
-                        .foto(getRandomImage(IMGS_PARCELA))
-                        .zona(zona)
-                        .build()));
-            }
-        }
-        return parcelas;
+    private Parcela createParcelaEspecifica(Zona zona, Double x, Double y, Double ancho, Double alto, int capacidad) {
+        return parcelaRepository.save(Parcela.builder()
+                .coordenadaX(x)
+                .coordenadaY(y)
+                .ancho(ancho)
+                .alto(alto)
+                .capacidad(capacidad)
+                .foto(getRandomImage(IMGS_PARCELA))
+                .zona(zona)
+                .build());
     }
 
-    private void crearConcesionConFactura(Cliente cliente, List<Parcela> parcelas, EstadoConcesion estConcesion, PaymentStatus estPago, int anios) {
+    private Concesion crearConcesionConFactura(Cliente cliente, List<Parcela> parcelas, EstadoConcesion estConcesion, PaymentStatus estPago, int anios) {
         BigDecimal total = BigDecimal.ZERO;
         for (Parcela p : parcelas) total = total.add(BigDecimal.valueOf(p.getZona().getPrecioUnitario()));
 
@@ -303,9 +308,11 @@ public class DataInitializer implements CommandLineRunner {
                 .concesion(concesion)
                 .factura(factura)
                 .build());
+
+        return concesion;
     }
 
-    private void crearConcesionVencida(Cliente cliente, List<Parcela> parcelas) {
+    private Concesion crearConcesionVencida(Cliente cliente, List<Parcela> parcelas) {
         BigDecimal total = BigDecimal.valueOf(1200.00);
         Concesion concesion = concesionRepository.save(Concesion.builder()
                 .cliente(cliente)
@@ -342,6 +349,8 @@ public class DataInitializer implements CommandLineRunner {
                 .concesion(concesion)
                 .factura(factura)
                 .build());
+
+        return concesion;
     }
 
     private Servicio createServicioIfNotFound(TipoServicio tipo) {
@@ -363,7 +372,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void createFacturacionYServicioRealizado(Cliente cliente, Parcela parcela, Servicio servicio, LocalDate fecha) {
-        BigDecimal precioServicio = BigDecimal.valueOf(150.0);
+        BigDecimal precioServicio = BigDecimal.valueOf(150.0 + random.nextInt(200));
         Facturacion factura = facturacionRepository.save(Facturacion.builder()
                 .nombre(cliente.getNombre())
                 .apellido(cliente.getApellidos())
